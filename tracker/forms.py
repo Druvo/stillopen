@@ -1,5 +1,6 @@
 import re
 import time
+import re
 from urllib.parse import urlparse
 
 from allauth.account.forms import SignupForm as AllauthSignupForm
@@ -611,8 +612,20 @@ def board_token_from(connector: str, raw: str) -> str:
 
     parsed = urlparse(raw)
     host = (parsed.hostname or "").lower()
-    if connector == "recruitee" and host.endswith(".recruitee.com"):
-        return host[: -len(".recruitee.com")]
+    for name, suffix in (("recruitee", ".recruitee.com"), ("teamtailor", ".teamtailor.com"), ("personio", ".jobs.personio.de"), ("personio", ".jobs.personio.com")):
+        if connector == name and host.endswith(suffix):
+            return host[: -len(suffix)]
+    if connector == "rippling" and host == "ats.rippling.com":
+        parts = [p for p in parsed.path.split("/") if p]
+        if parts and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[0]):  # a language prefix
+            parts = parts[1:]
+        return parts[0] if parts else ""
+    if connector == "workday":
+        found = re.fullmatch(r"([a-z0-9-]+)\.(wd\d{1,3})\.myworkdayjobs\.com", host)
+        parts = [p for p in parsed.path.split("/") if p]
+        if parts and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[0]):
+            parts = parts[1:]
+        return f"{found[1]}_{found[2]}_{parts[0]}" if found and parts else ""
     if host in _BOARD_HOSTS.get(connector, ()):
         return next((p for p in parsed.path.split("/") if p), "")
     return ""
@@ -622,7 +635,7 @@ class OwnSourceForm(forms.Form):
     connector = forms.ChoiceField(
         choices=[(c, label) for c, label in JobSource.CONNECTORS if c in JobSource.OWN_CONNECTORS],
         label="Which hiring system does the company use?",
-        help_text="Check the address of the company's careers page: boards.greenhouse.io/..., jobs.lever.co/..., jobs.ashbyhq.com/..., jobs.smartrecruiters.com/... or ....recruitee.com.",
+        help_text="Check the address of the company's careers page: boards.greenhouse.io/..., jobs.lever.co/..., jobs.ashbyhq.com/..., jobs.smartrecruiters.com/..., ....recruitee.com, ....teamtailor.com, ....jobs.personio.de, ats.rippling.com/... or ....myworkdayjobs.com/...",
     )
     board_token = forms.CharField(
         max_length=300, label="The company's name in that address, or paste the careers page address",

@@ -8,6 +8,8 @@ image. Details, version rules and rollback: [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
+- More company job boards you can add: Teamtailor, Personio, Rippling and Workday (paste the careers page address). Workday is read from the list its own careers page loads, which is not a documented API, so nothing seeds it and it may refuse busy searches.
+
 ## 0.1.0 - 2026-12-16
 
 The first numbered release. StillOpen searches company career pages and job boards for you, keeps the openings you can really take, tailors your CV and cover letter with a fact check, and tracks every application. You press apply yourself. Run it with Docker: see [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md).
