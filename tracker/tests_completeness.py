@@ -27,6 +27,7 @@ EXPORT_EXCLUDED = {
     "tracker.prepchallengeitem": "which questions a practice day held; derived from the answers and practice days, which are exported",
     "tracker.posting": "a fact about a company's public job board, shared by everyone who watches that board (CLAUDE.md), not one person's data",
     "tracker.postingsighting": "the same shared fact: when a posting was seen on a public board",
+    "tracker.chatalert": "a Discord webhook is a credential and a Telegram chat id only works with this site's bot; exporting either would be a risk",
     "tracker.calendarfeed": "the private calendar link is a credential (only a hash and an encrypted copy are kept); exporting it would be a risk",
     "tracker.googleconnection": "Google access tokens are credentials (stored encrypted); never exported",
     "tracker.mailmessage": "short snippets of employer replies fetched from the person's own Gmail; fetched again on demand, and the original mail stays in their mailbox",
