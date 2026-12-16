@@ -602,6 +602,10 @@ class UserProfile(PersonalSettings):
         default=True, verbose_name="Email me when a follow-up is due",
         help_text="Only sent when the site owner has turned follow-up emails on, and only to a verified address.",
     )
+    email_deadlines = models.BooleanField(
+        default=True, verbose_name="Email me when a deadline is close",
+        help_text="Only sent when the site owner has turned reminder emails on, and only to a verified address.",
+    )
     email_interviews = models.BooleanField(
         default=True, verbose_name="Email me before an interview",
         help_text="Only sent when the site owner has turned reminder emails on, and only to a verified address.",
@@ -945,6 +949,9 @@ class Application(models.Model):
         null=True, blank=True,
         help_text="The follow_up_date a reminder email was last sent for. Lets the daily digest send once per due "
         "date instead of re-notifying every day it stays overdue; a snooze or a new follow-up date clears it.",
+    )
+    deadline_emailed_for = models.DateField(
+        null=True, blank=True, editable=False, help_text="The deadline a reminder email was last sent for, so each is mentioned once.",
     )
     jd_at_apply = models.TextField(blank=True, help_text="The job description as it was when the application was sent (postings disappear).")
     ai_evaluated_at = models.DateTimeField(null=True, blank=True)

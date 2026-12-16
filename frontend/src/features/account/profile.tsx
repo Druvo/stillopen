@@ -75,7 +75,7 @@ function ProfileScreen({ data }: { data: ProfileData }) {
         </Card>
         <GoalsCard />
         <DisplayCard data={current} onZoneSaved={(next) => { setCurrent(next); client.setQueryData(PROFILE_KEY, next); }} />
-        <EmailsCard key={`emails-${current.profile.email_followups}-${current.profile.email_interviews}-${current.profile.email_weekly}`} data={current} onSaved={(next) => { setCurrent(next); client.setQueryData(PROFILE_KEY, next); }} />
+        <EmailsCard key={`emails-${current.profile.email_followups}-${current.profile.email_deadlines}-${current.profile.email_interviews}-${current.profile.email_weekly}`} data={current} onSaved={(next) => { setCurrent(next); client.setQueryData(PROFILE_KEY, next); }} />
         <AccountCard data={current} />
         <DataCard data={current} />
       </div>

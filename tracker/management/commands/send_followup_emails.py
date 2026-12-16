@@ -7,7 +7,7 @@ from tracker.services import who
 
 
 class Command(BaseCommand):
-    help = "Email anyone with a follow-up newly due today. One digest per person, never one email per job. Meant for a daily cron."
+    help = "Email anyone with a follow-up newly due today or a deadline coming up. One digest of each per person, never one per job. Meant for a daily cron."
 
     def add_arguments(self, parser):
         parser.add_argument("--user", help="Only this username (default: every active user).")
@@ -24,6 +24,11 @@ class Command(BaseCommand):
                 raise CommandError(str(exc)) from exc
         else:
             owners = list(get_user_model().objects.filter(is_active=True))
+        nudged = 0
+        for owner in owners:  # deadlines first, each person's own choice
+            if UserProfile.for_user(owner).email_deadlines:
+                nudged += apply_service.send_deadline_digest(owner, apply_service.due_deadlines_to_email(owner, config.urgent_days))
+        self.stdout.write(f"Sent {nudged} deadline email(s).")
         owners = [o for o in owners if UserProfile.for_user(o).email_followups]  # the person's own choice, once the admin switch is on
         sent, skipped = 0, 0
         for owner in owners:

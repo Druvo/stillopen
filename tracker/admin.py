@@ -331,7 +331,7 @@ class UserProfileAdmin(ModelAdmin):
     fieldsets = (
         (None, {"fields": ("user",)}),
         ("What they want", {"fields": ("target_roles", "home_country", "employment_types", "seniority_levels", "industries", "languages", "notice_period", "salary_floor", "deal_breakers", "about", "scan_digest_enabled", "draft_ahead_enabled")}),
-        ("Emails", {"fields": ("email_followups", "email_interviews", "email_weekly")}),
+        ("Emails", {"fields": ("email_followups", "email_deadlines", "email_interviews", "email_weekly")}),
         ("CV", {"fields": ("profile_cv",)}),
         (
             "AI evaluation",

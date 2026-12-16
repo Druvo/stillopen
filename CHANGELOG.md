@@ -8,6 +8,7 @@ image. Details, version rules and rollback: [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
+- A "Forgot password?" link on the sign-in page, and a deadline reminder email (sent by the follow-up cron, once per deadline, when the site owner has reminder emails on; each person can turn it off).
 - Notices can be copied to your own Discord channel (paste a webhook) or Telegram chat (once the site owner adds a bot token under Site configuration). Off until you connect one.
 - More company job boards you can add: Teamtailor, Personio, Rippling and Workday (paste the careers page address). Workday is read from the list its own careers page loads, which is not a documented API, so nothing seeds it and it may refuse busy searches.
 
