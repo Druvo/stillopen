@@ -7,7 +7,7 @@ import { errorText } from "@/lib/api";
 import { Link } from "@/lib/router";
 import { announce, notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { LIST_KEY, SETTINGS_KEY, noticeApi } from "./api";
+import { CHAT_KEY, LIST_KEY, SETTINGS_KEY, type ChatStatus, chatApi, noticeApi } from "./api";
 import { groupByDay, timeText, unreadText } from "./logic";
 
 function Kinds() {
@@ -45,6 +45,89 @@ function Kinds() {
           ))}
         </ul>
       </fieldset>
+    </Card>
+  );
+}
+
+function ChatAlerts() {
+  const client = useQueryClient();
+  const query = useQuery({ queryKey: CHAT_KEY, queryFn: chatApi.status });
+  const [webhook, setWebhook] = useState("");
+  const [link, setLink] = useState("");
+  const run = useMutation({
+    mutationFn: (fn: () => Promise<unknown>) => fn(),
+    onError: (e) => notify(errorText(e), "error"),
+  });
+  if (!query.data) return null;
+  const s = query.data;
+  const saved = (next: ChatStatus, message: string) => {
+    client.setQueryData(CHAT_KEY, next);
+    notify(message);
+  };
+  return (
+    <Card>
+      <h2 className="font-semibold">Also send notices to Discord or Telegram</h2>
+      <p className="mt-1 text-theme-sm text-muted">Optional. The notices ticked above are copied there, with the company and job title in them.</p>
+      <div className="mt-3 space-y-2">
+        {s.discord ? (
+          <div className="flex flex-wrap items-center gap-2 text-theme-sm">
+            <span>Discord is connected.</span>
+            <Button variant="outline" disabled={run.isPending} onClick={() => run.mutate(async () => saved(await chatApi.discord(""), "Discord disconnected."))}>
+              Disconnect Discord
+            </Button>
+          </div>
+        ) : (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              run.mutate(async () => {
+                saved(await chatApi.discord(webhook), "Discord connected.");
+                setWebhook("");
+              });
+            }}
+          >
+            <label className="min-w-0 flex-1 text-theme-sm">
+              Discord webhook address
+              <input type="url" required value={webhook} onChange={(e) => setWebhook(e.target.value)} className="mt-1 block w-full rounded-lg border border-border bg-surface p-2" />
+            </label>
+            <Button type="submit" disabled={run.isPending}>
+              Connect Discord
+            </Button>
+          </form>
+        )}
+        {s.telegram ? (
+          <div className="flex flex-wrap items-center gap-2 text-theme-sm">
+            <span>Telegram is connected.</span>
+            <Button variant="outline" disabled={run.isPending} onClick={() => run.mutate(async () => saved(await chatApi.telegramRemove(), "Telegram disconnected."))}>
+              Disconnect Telegram
+            </Button>
+          </div>
+        ) : (
+          s.telegram_available && (
+            <div className="flex flex-wrap items-center gap-2 text-theme-sm">
+              <Button variant="outline" disabled={run.isPending} onClick={() => run.mutate(async () => setLink((await chatApi.telegramStart()).link))}>
+                Connect Telegram
+              </Button>
+              {link && (
+                <>
+                  <a href={link} target="_blank" rel="noopener noreferrer" className="link-target text-brand underline">
+                    Open the bot and press Start
+                  </a>
+                  <Button disabled={run.isPending} onClick={() => run.mutate(async () => saved(await chatApi.telegramConfirm(), "Telegram connected."))}>
+                    I pressed Start
+                  </Button>
+                </>
+              )}
+            </div>
+          )
+        )}
+        {(s.discord || s.telegram) && (
+          <Button variant="outline" disabled={run.isPending} onClick={() => run.mutate(async () => (await chatApi.test(), notify("Test message sent.")))}>
+            Send a test message
+          </Button>
+        )}
+      </div>
     </Card>
   );
 }
@@ -129,6 +212,7 @@ export function NotificationsPage() {
           ))
         )}
         <Kinds />
+        <ChatAlerts />
       </div>
     </>
   );

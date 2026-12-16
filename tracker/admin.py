@@ -50,6 +50,11 @@ class SiteConfigForm(forms.ModelForm):
         help_text="Free key from jooble.org/api/about. Leave blank to keep the saved key. The JOOBLE_API_KEY environment variable takes precedence.",
     )
 
+    telegram_bot_token = forms.CharField(
+        required=False, widget=forms.PasswordInput(render_value=False), label="Telegram bot token",
+        help_text="From @BotFather. Switches on Telegram alerts for people who connect their own chat. Stored encrypted and never shown again. "
+        "Leave blank to keep the saved one. The TELEGRAM_BOT_TOKEN environment variable takes precedence.",
+    )
     adzuna_app_key = forms.CharField(
         required=False, widget=forms.PasswordInput(render_value=False),
         help_text="The key that goes with the app id (developer.adzuna.com > your dashboard). Stored encrypted and never shown again. "
@@ -95,6 +100,8 @@ class SiteConfigForm(forms.ModelForm):
         obj = super().save(commit=False)
         if self.cleaned_data.get("adzuna_app_key"):
             obj.set_adzuna_app_key(self.cleaned_data["adzuna_app_key"])
+        if self.cleaned_data.get("telegram_bot_token"):
+            obj.set_telegram_bot_token(self.cleaned_data["telegram_bot_token"])
         if self.cleaned_data.get("email_password"):
             obj.set_email_password(self.cleaned_data["email_password"])
         if self.cleaned_data.get("clerk_secret"):
@@ -270,7 +277,7 @@ class SiteConfigAdmin(ModelAdmin):
             "Job search keys, writing check & translation",
             {
                 "classes": ("tab",),
-                "fields": ("jooble_api_key", "adzuna_app_id", "adzuna_app_key", "usajobs_api_key", "usajobs_email", "languagetool_url", "libretranslate_url", "libretranslate_api_key"),
+                "fields": ("jooble_api_key", "adzuna_app_id", "adzuna_app_key", "usajobs_api_key", "usajobs_email", "languagetool_url", "libretranslate_url", "libretranslate_api_key", "telegram_bot_token"),
                 "description": "Optional, and free. These switch on job searches by country, asked with each person's own target roles; "
                 "without a key those sources are simply skipped. <b>Adzuna</b> (developer.adzuna.com: register, then copy the app id and key "
                 "from your dashboard) covers 19 countries: UK, US, Canada, Australia, New Zealand, India, Singapore, South Africa, Brazil, "

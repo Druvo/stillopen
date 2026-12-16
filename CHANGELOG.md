@@ -8,6 +8,7 @@ image. Details, version rules and rollback: [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
+- Notices can be copied to your own Discord channel (paste a webhook) or Telegram chat (once the site owner adds a bot token under Site configuration). Off until you connect one.
 - More company job boards you can add: Teamtailor, Personio, Rippling and Workday (paste the careers page address). Workday is read from the list its own careers page loads, which is not a documented API, so nothing seeds it and it may refuse busy searches.
 
 ## 0.1.0 - 2026-12-16
