@@ -61,7 +61,7 @@ def _profile_json(user) -> dict:
             "notice_period": profile.notice_period, "salary_floor": profile.salary_floor, "deal_breakers": profile.deal_breakers,
             "about": profile.about, "profile_cv": profile.profile_cv, "scan_digest_enabled": profile.scan_digest_enabled, "draft_ahead_enabled": profile.draft_ahead_enabled,
             "timezone": profile.timezone,
-            "email_followups": profile.email_followups, "email_interviews": profile.email_interviews, "email_weekly": profile.email_weekly,
+            "email_followups": profile.email_followups, "email_deadlines": profile.email_deadlines, "email_interviews": profile.email_interviews, "email_weekly": profile.email_weekly,
             "weekly_digest_enabled": profile.weekly_digest_enabled,
         },
         "choices": {

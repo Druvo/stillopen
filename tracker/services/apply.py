@@ -165,6 +165,37 @@ def send_followup_digest(owner, apps) -> bool:
     return True
 
 
+def due_deadlines_to_email(owner, days: int, today: date | None = None):
+    """Jobs not applied to yet whose deadline is within `days`, and that this deadline has not been emailed about."""
+    today = today or tz.today_for(owner)
+    return (
+        Application.objects.filter(owner=owner, deadline__gte=today, deadline__lte=today + timedelta(days=days), applied_date__isnull=True,
+                                   status__is_terminal=False, status__counts_as_applied=False, archived_at__isnull=True)
+        .exclude(deadline_emailed_for=models.F("deadline"))
+        .order_by("deadline")
+    )
+
+
+def send_deadline_digest(owner, apps) -> bool:
+    """One email per person per run. False (nothing sent) without a verified address."""
+    from allauth.account.models import EmailAddress
+
+    apps = list(apps)
+    if not apps or not EmailAddress.objects.filter(user=owner, email=owner.email, verified=True).exists():
+        return False
+    lines = ["Apply-by dates coming up on your StillOpen tracker:", ""]
+    for app in apps:
+        lines.append(f"- {app.company} - {app.role}: apply by {app.deadline:%a %d %b %Y}")
+        link = links.job_link(app.pk)
+        if link:
+            lines.append(f"  {link}")
+    lines += ["", links.link_line("Open your dashboard", "/", "your dashboard"), links.CHANGE_LINE]
+    send_mail(subject=f"StillOpen: {len(apps)} deadline{'s' if len(apps) != 1 else ''} coming up", message="\n".join(lines),
+              from_email=integrations.from_email(), recipient_list=[owner.email], fail_silently=False)
+    Application.objects.filter(pk__in=[a.pk for a in apps]).update(deadline_emailed_for=models.F("deadline"))
+    return True
+
+
 def followup_done(app: Application) -> None:
     app.follow_up_date = None
     app.save(update_fields=["follow_up_date"])

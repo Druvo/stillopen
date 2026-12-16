@@ -1,14 +1,14 @@
 import type { ProfileData } from "./api";
 
-export type EmailKey = "followups" | "interviews" | "weekly" | "alerts";
+export type EmailKey = "followups" | "deadlines" | "interviews" | "weekly" | "alerts";
 export type EmailState = "on" | "off" | "owner_off";
 export type EmailRow = { key: EmailKey; label: string; hint: string; chosen: boolean; state: EmailState; line: string };
 
-export type EmailChoices = { email_followups: boolean; email_interviews: boolean; email_weekly: boolean };
+export type EmailChoices = { email_followups: boolean; email_deadlines: boolean; email_interviews: boolean; email_weekly: boolean };
 
 /** The email choices as the profile holds them (older answers without the fields count as the defaults). */
 export function choicesOf(profile: ProfileData["profile"]): EmailChoices {
-  return { email_followups: profile.email_followups ?? true, email_interviews: profile.email_interviews ?? true, email_weekly: profile.email_weekly ?? false };
+  return { email_followups: profile.email_followups ?? true, email_deadlines: profile.email_deadlines ?? true, email_interviews: profile.email_interviews ?? true, email_weekly: profile.email_weekly ?? false };
 }
 
 const LINES: Record<EmailState, string> = {
@@ -23,7 +23,7 @@ function stateOf(chosen: boolean, ownerOn: boolean): EmailState {
 }
 
 /**
- * The four kinds of email, each with the person's own choice and whether the site owner has switched that kind on. A choice only matters once
+ * The five kinds of email, each with the person's own choice and whether the site owner has switched that kind on. A choice only matters once
  * the owner has; an "off" is always plain "off". `site` values the server did not send count as not switched on.
  */
 export function emailRows(profile: ProfileData["profile"], site: ProfileData["site"], draft: EmailChoices = choicesOf(profile)): EmailRow[] {
@@ -33,6 +33,7 @@ export function emailRows(profile: ProfileData["profile"], site: ProfileData["si
   };
   return [
     mk("followups", "Follow-up reminders", "One email a day at most, listing follow-ups that have just become due.", draft.email_followups, !!site.followup_emails_enabled),
+    mk("deadlines", "Deadline reminders", "One email listing jobs you have not applied to whose apply-by date is close.", draft.email_deadlines, !!site.followup_emails_enabled),
     mk("interviews", "Interview reminders", "A reminder the day before an interview.", draft.email_interviews, !!site.followup_emails_enabled),
     mk("weekly", "Your week, once a week", "What is due, what is coming up and your best new matches. Never more than one a week, and none when there is nothing to say.", draft.email_weekly, !!site.weekly_emails_enabled),
     mk("alerts", "New job alerts", "Changed in the Job alerts card above.", !!profile.scan_digest_enabled, !!site.scan_emails_enabled),
@@ -42,13 +43,14 @@ export function emailRows(profile: ProfileData["profile"], site: ProfileData["si
 /** True when saving would change something (so the Save button can stay quiet until then). */
 export function emailsChanged(profile: ProfileData["profile"], draft: EmailChoices): boolean {
   const now = choicesOf(profile);
-  return now.email_followups !== draft.email_followups || now.email_interviews !== draft.email_interviews || now.email_weekly !== draft.email_weekly;
+  return now.email_followups !== draft.email_followups || now.email_deadlines !== draft.email_deadlines || now.email_interviews !== draft.email_interviews || now.email_weekly !== draft.email_weekly;
 }
 
 /** A profile payload without the email choices: the big profile form leaves them to the Emails card, so saving it never undoes them. */
 export function withoutEmails<T extends Partial<EmailChoices>>(values: T): Omit<T, keyof EmailChoices> {
   const rest = { ...values };
   delete rest.email_followups;
+  delete rest.email_deadlines;
   delete rest.email_interviews;
   delete rest.email_weekly;
   return rest;
