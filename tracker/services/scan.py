@@ -72,6 +72,7 @@ from datetime import timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from concurrent.futures import TimeoutError as FuturesTimeout
 
+import requests
 from django.conf import settings
 from django.core.cache import cache
 from django.db import connections
@@ -402,6 +403,99 @@ def fetch_recruitee(token: str) -> list[dict]:
             "location": location,
             "description": _blurb(j.get("description", "")),
         })
+    return out
+
+
+def _xml(url: str):
+    import xml.etree.ElementTree as ET
+
+    resp = safe_get(url, timeout=20)
+    if resp.status_code != 200:
+        raise FetchError(f"HTTP {resp.status_code}")
+    try:
+        return ET.fromstring(resp.content)
+    except ET.ParseError as exc:
+        raise FetchError(f"Could not parse feed: {exc}") from exc
+
+
+def fetch_teamtailor(token: str) -> list[dict]:
+    """The RSS feed every Teamtailor careers site publishes."""
+    ns = "{https://teamtailor.com/locations}"
+    out = []
+    for item in _xml(f"https://{token}.teamtailor.com/jobs.rss").findall(".//item"):
+        places = []
+        for loc in item.iter(f"{ns}location"):
+            place = ", ".join(x for x in ((loc.findtext(f"{ns}city") or "").strip(), (loc.findtext(f"{ns}country") or "").strip()) if x)
+            places.append(place or (loc.findtext(f"{ns}name") or "").strip())
+        if not any(places) and (item.findtext("remoteStatus") or "") == "fully":
+            places = ["Remote"]
+        out.append({
+            "title": (item.findtext("title") or "").strip(),
+            "url": (item.findtext("link") or "").strip(),
+            "location": "; ".join(dict.fromkeys(p for p in places if p)),
+            "description": _blurb(item.findtext("description") or ""),
+        })
+    return out
+
+
+def fetch_personio(token: str) -> list[dict]:
+    """The XML job feed a Personio careers page publishes."""
+    out = []
+    for job in _xml(f"https://{token}.jobs.personio.de/xml").findall("position"):
+        number = (job.findtext("id") or "").strip()
+        offices = [(o.text or "").strip() for o in job.findall("office") + job.findall("additionalOffices/office")]
+        out.append({
+            "title": (job.findtext("name") or "").strip(),
+            "url": f"https://{token}.jobs.personio.de/job/{number}" if number.isdigit() else "",
+            "location": "; ".join(dict.fromkeys(o for o in offices if o)),
+            "description": _blurb(" ".join(v.text or "" for v in job.findall("jobDescriptions/jobDescription/value"))),
+        })
+    return out
+
+
+def fetch_rippling(token: str) -> list[dict]:
+    """Rippling's public job board API. One entry per job and place, so places are joined. No description in the list."""
+    resp = safe_get(f"https://api.rippling.com/platform/api/ats/v1/board/{token}/jobs", timeout=20)
+    if resp.status_code != 200:
+        raise FetchError(f"HTTP {resp.status_code}")
+    jobs: dict[str, dict] = {}
+    for j in resp.json():
+        url = j.get("url") or ""
+        row = jobs.setdefault(url, {"title": j.get("name", ""), "url": url, "places": []})
+        row["places"].append((j.get("workLocation") or {}).get("label", ""))
+    return [{"title": r["title"], "url": r["url"], "location": _tidy_place("; ".join(dict.fromkeys(p for p in r["places"] if p)))} for r in jobs.values()]
+
+
+WORKDAY_TOKEN = re.compile(r"^([A-Za-z0-9-]+)_(wd\d{1,3})_([A-Za-z0-9_-]+)$")  # company_wdN_site
+WORKDAY_MAX = 300  # most postings read from one employer (20 a request)
+
+
+def fetch_workday(token: str) -> list[dict]:
+    """The JSON a company's Workday careers page loads its own list from. Not a documented API, so it is only ever read
+    for a company someone added themselves (or an admin chose); nothing seeds it. Titles and places only."""
+    found = WORKDAY_TOKEN.match(token)
+    if not found:
+        raise FetchError("A Workday board is written company_wdN_site; paste the careers page address instead.")
+    tenant, pod, site = found.groups()
+    host = f"https://{tenant.lower()}.{pod}.myworkdayjobs.com"
+    out, offset, total = [], 0, 0
+    while offset < WORKDAY_MAX:
+        resp = requests.post(f"{host}/wday/cxs/{tenant.lower()}/{site}/jobs", json={"limit": 20, "offset": offset, "searchText": ""},
+                             timeout=20, allow_redirects=False)
+        if resp.status_code != 200:
+            if offset == 0:
+                raise FetchError(f"HTTP {resp.status_code}")
+            break
+        data = resp.json()
+        page = data.get("jobPostings") or []
+        total = total or int(data.get("total") or 0)  # only the first page states it
+        for j in page:
+            path = j.get("externalPath") or ""
+            out.append({"title": j.get("title", ""), "url": f"{host}/{site}{path}" if path.startswith("/") else "",
+                        "location": _tidy_place(j.get("locationsText", ""))})
+        offset += len(page)
+        if not page or offset >= total:
+            break
     return out
 
 

@@ -1475,6 +1475,10 @@ class JobSource(models.Model):
         ("ashby", "Ashby"),
         ("smartrecruiters", "SmartRecruiters"),
         ("recruitee", "Recruitee"),
+        ("teamtailor", "Teamtailor"),
+        ("personio", "Personio"),
+        ("rippling", "Rippling"),
+        ("workday", "Workday"),
         ("careerpage", "Company careers page"),
         ("remoteok", "RemoteOK"),
         ("weworkremotely", "We Work Remotely"),
@@ -1522,7 +1526,7 @@ class JobSource(models.Model):
     )
 
     # What a person may add for themselves: single-company boards only. Aggregators stay admin-managed.
-    OWN_CONNECTORS = ["greenhouse", "lever", "ashby", "smartrecruiters", "recruitee", "careerpage"]
+    OWN_CONNECTORS = ["greenhouse", "lever", "ashby", "smartrecruiters", "recruitee", "teamtailor", "personio", "rippling", "workday", "careerpage"]
 
     class Meta:
         ordering = ["name"]
