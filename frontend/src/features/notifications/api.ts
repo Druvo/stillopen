@@ -8,6 +8,18 @@ export const SUMMARY_KEY = ["notifications", "summary"] as const;
 export const LIST_KEY = ["notifications", "list"] as const;
 export const SETTINGS_KEY = ["notifications", "settings"] as const;
 
+export type ChatStatus = { discord: boolean; telegram: boolean; telegram_available: boolean };
+export const CHAT_KEY = ["notifications", "chat"] as const;
+
+export const chatApi = {
+  status: () => request<ChatStatus>("GET", "/chat-alerts"),
+  discord: (webhook: string) => request<ChatStatus>("PUT", "/chat-alerts/discord", { webhook }),
+  telegramStart: () => request<{ link: string }>("POST", "/chat-alerts/telegram/start"),
+  telegramConfirm: () => request<ChatStatus>("POST", "/chat-alerts/telegram/confirm"),
+  telegramRemove: () => request<ChatStatus>("DELETE", "/chat-alerts/telegram"),
+  test: () => request<{ ok: boolean }>("POST", "/chat-alerts/test"),
+};
+
 export const noticeApi = {
   summary: () => request<{ unread: number }>("GET", "/notifications/summary"),
   list: (limit = 100) => request<NoticeList>("GET", `/notifications?limit=${limit}`),

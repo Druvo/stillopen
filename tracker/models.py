@@ -304,6 +304,7 @@ class SiteConfig(PersonalSettings):
         "sources: 19 countries including the UK, US, India, Singapore, South Africa and Brazil. The ADZUNA_APP_ID environment variable takes precedence.",
     )
     adzuna_app_key_encrypted = models.CharField(max_length=500, blank=True)
+    telegram_bot_token_encrypted = models.CharField(max_length=500, blank=True)
     usajobs_api_key = models.CharField(
         max_length=200, blank=True,
         help_text="Free key from developer.usajobs.gov/apirequest (instant, no phone number). Switches on the USAJobs "
@@ -512,6 +513,9 @@ class SiteConfig(PersonalSettings):
     @property
     def effective_jooble_key(self):
         return os.environ.get("JOOBLE_API_KEY", "").strip() or self.jooble_api_key.strip()
+
+    def set_telegram_bot_token(self, plain: str) -> None:
+        self.telegram_bot_token_encrypted = crypto.encrypt(plain.strip())
 
     def set_adzuna_app_key(self, plain: str) -> None:
         self.adzuna_app_key_encrypted = crypto.encrypt(plain.strip())
@@ -1768,6 +1772,18 @@ class CoverLetterRevision(models.Model):
 
     class Meta:
         ordering = ["-id"]
+
+
+class ChatAlert(models.Model):
+    """Where one person wants their notices copied (services/chatalerts.py). The Discord address is a secret, kept encrypted."""
+
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="chat_alert")
+    discord_webhook_encrypted = models.TextField(blank=True, editable=False)
+    telegram_chat_id = models.CharField(max_length=32, blank=True, editable=False)
+    telegram_code = models.CharField(max_length=40, blank=True, editable=False)
+
+    def __str__(self):
+        return f"Chat alerts for {self.owner}"
 
 
 class Notification(models.Model):

@@ -3,8 +3,8 @@ the person's answers 404."""
 from ninja import Router, Schema
 
 from ..models import Notification
-from ..services import notifications
-from .common import owned
+from ..services import chatalerts, notifications
+from .common import ApiFormError, owned, throttle
 
 router = Router()
 
@@ -16,6 +16,54 @@ class MutedIn(Schema):
 def _settings(user) -> dict:
     muted = notifications.muted_kinds(user)
     return {"kinds": [{"key": k, "label": label, "on": k not in muted} for k, label in notifications.KINDS.items()]}
+
+
+class WebhookIn(Schema):
+    webhook: str = ""
+
+
+def _chat(user, action):
+    try:
+        return action()
+    except chatalerts.ChatError as exc:
+        raise ApiFormError({"__all__": [str(exc)]}) from None
+
+
+@router.get("/chat-alerts", summary="Which chat apps the person's notices are copied to")
+def chat_status(request):
+    return chatalerts.status(request.user)
+
+
+@router.put("/chat-alerts/discord", summary="Set or (blank) remove the person's Discord webhook")
+def chat_discord(request, payload: WebhookIn):
+    _chat(request.user, lambda: chatalerts.set_discord(request.user, payload.webhook))
+    return chatalerts.status(request.user)
+
+
+@router.post("/chat-alerts/telegram/start", summary="Get the link that connects the person's Telegram")
+def chat_telegram_start(request):
+    throttle(request, "chat-alerts", 20)
+    return {"link": _chat(request.user, lambda: chatalerts.telegram_start(request.user))}
+
+
+@router.post("/chat-alerts/telegram/confirm", summary="Finish connecting Telegram")
+def chat_telegram_confirm(request):
+    throttle(request, "chat-alerts", 20)
+    _chat(request.user, lambda: chatalerts.telegram_confirm(request.user))
+    return chatalerts.status(request.user)
+
+
+@router.delete("/chat-alerts/telegram", summary="Disconnect Telegram")
+def chat_telegram_remove(request):
+    chatalerts.telegram_remove(request.user)
+    return chatalerts.status(request.user)
+
+
+@router.post("/chat-alerts/test", summary="Send a test message to the connected chats")
+def chat_test(request):
+    throttle(request, "chat-alerts", 20)
+    _chat(request.user, lambda: chatalerts.send_test(request.user))
+    return {"ok": True}
 
 
 @router.get("/notifications/summary", summary="How many notices are unread (small, polled by the bell)")
