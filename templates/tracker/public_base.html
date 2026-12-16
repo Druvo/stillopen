@@ -19,7 +19,7 @@
 <script src="{% static 'vendor/tabler/tabler.min.js' %}" defer></script>
 {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 <a class="so-skip" href="#main">Skip to the content</a>
 
 <header class="navbar navbar-expand-md so-nav">

@@ -152,3 +152,35 @@ details.so-faq p { margin: .75rem 0 0; color: var(--so-muted); }
 /* signed-in app: same brand, calmer surfaces */
 .navbar-vertical { border-right: 1px solid var(--so-border); }
 .page-header .page-title { font-weight: 800; letter-spacing: -.02em; }
+
+/* landing page: airy hero on a faint grid, floating header, product window */
+.so-accent { color: var(--tblr-primary); }
+.so-landing { background-image: linear-gradient(var(--so-border) 1px, transparent 1px), linear-gradient(90deg, var(--so-border) 1px, transparent 1px); background-size: 56px 56px; background-position: center top; }
+.so-landing .so-nav { top: 10px; margin: 10px auto 0; width: min(1296px, calc(100% - 20px)); border: 1px solid var(--so-border); border-radius: var(--so-radius); box-shadow: var(--so-shadow); background: color-mix(in srgb, var(--so-surface) 88%, transparent); backdrop-filter: blur(10px); }
+.so-landing main > section:not(.so-hero):not(.so-final) { background-color: var(--tblr-body-bg); }
+.so-landing main > section.so-alt { background-color: var(--so-surface) !important; }
+.so-hero-main { border-bottom: 0; padding: 4.5rem 0 4rem; background: radial-gradient(60rem 28rem at 15% 0%, rgba(var(--tblr-primary-rgb), .14), transparent 70%), radial-gradient(50rem 26rem at 90% 10%, rgba(var(--tblr-primary-rgb), .10), transparent 70%), radial-gradient(46rem 30rem at 50% 30%, var(--tblr-body-bg), transparent 75%); }
+.so-headline { font-size: clamp(2.3rem, 5.4vw, 4rem); line-height: 1.08; letter-spacing: -.035em; max-width: 60rem; text-wrap: balance; }
+.so-pill-outline { background: var(--so-surface); border: 1px solid var(--so-border); box-shadow: var(--so-shadow); padding: 7px 16px; }
+.so-ghost { background: var(--so-surface); }
+.so-ticks { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.5rem; padding: 0; margin: 0 0 3rem; color: var(--so-muted); font-size: .92rem; }
+.so-ticks li::before { content: "\2713"; color: var(--tblr-primary); font-weight: 800; margin-right: .4rem; }
+.so-window { max-width: 62rem; margin: 0 auto; background: var(--so-surface); border: 1px solid var(--so-border); border-radius: var(--so-radius); box-shadow: 0 30px 70px -30px rgba(var(--tblr-primary-rgb), .35), var(--so-shadow); overflow: hidden; }
+.so-window-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid var(--so-border); }
+.so-window-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--so-c5); }
+.so-window-bar i:nth-child(2) { background: var(--so-c2); } .so-window-bar i:nth-child(3) { background: var(--so-c1); }
+.so-window-bar span { margin: 0 auto; font-size: .8rem; color: var(--so-muted); border: 1px solid var(--so-border); border-radius: 999px; padding: 2px 18px; }
+.so-window-body { padding: 1.25rem; background: var(--tblr-body-bg); }
+.so-landing .so-section .text-center > .so-eyebrow { border: 1px solid var(--so-border); background: var(--so-surface); border-radius: 999px; padding: 5px 14px; }
+.so-landing .so-section .text-center > .so-eyebrow::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 8px; vertical-align: 1px; }
+.so-art { height: 110px; margin-bottom: 1.25rem; border-radius: var(--tblr-border-radius); background: var(--so-soft); display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; }
+.so-art b { display: block; background: var(--so-surface); border-radius: 6px; }
+.so-art-rows, .so-art-doc { width: 100%; }
+.so-art-rows b { height: 18px; margin: 7px auto; box-shadow: var(--so-shadow); }
+.so-art-doc { width: 55%; background: var(--so-surface); border-radius: 8px; padding: 10px; box-shadow: var(--so-shadow); }
+.so-art-doc b { height: 6px; margin: 6px 0; background: var(--so-border); }
+.so-art-bars { display: flex; align-items: flex-end; gap: 9px; height: 100%; }
+.so-art-bars b { width: 18px; background: var(--tblr-primary); opacity: .35; } .so-art-bars b:last-child { opacity: 1; }
+.so-final { padding: 4.5rem 0; }
+.so-band { padding-top: 3.5rem; padding-bottom: 3.5rem; border: 1px solid var(--so-border); border-radius: var(--so-radius); background: radial-gradient(40rem 20rem at 50% 0%, rgba(var(--tblr-primary-rgb), .16), transparent 70%), var(--so-surface); box-shadow: var(--so-shadow); }
+@media (max-width: 767.98px) { .so-hero-main { padding-top: 2.5rem; } .so-band { width: calc(100% - 20px); } .so-window-body { padding: .75rem; } }

@@ -285,7 +285,7 @@ class LandingPage(PublicTestCase):
         self.assertEqual(stats["countries"], 2)
 
     def test_has_every_section_a_visitor_needs(self):
-        html = self.page()
+        html = re.sub(r'<span class="so-accent">(.*?)</span>', r"\1", self.page())  # headings colour a few words
         for text in ("Your first ten minutes", "How a search narrows the list", "What is open right now", "Everything a job hunt needs", "One tool instead of a pile of tabs",
                      "Private to you, honest about its limits", "Everything you need to know", "Stop opening tabs. Start applying.", "Fresh openings, right now"):
             self.assertIn(text, html)

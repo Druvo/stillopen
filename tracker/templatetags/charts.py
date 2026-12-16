@@ -6,6 +6,7 @@ import math
 from itertools import count
 
 from django import template
+from django.utils.html import format_html
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
@@ -99,3 +100,12 @@ def column_chart(rows, title, desc=""):
 @register.simple_tag
 def donut_chart(rows, title, desc=""):
     return mark_safe(donut_svg(rows, title, desc))
+
+
+@register.filter
+def accent_tail(text):
+    """Colour everything after the first sentence of a headline. The admin writes the headline, so both halves are escaped."""
+    head, sep, tail = str(text or "").partition(". ")
+    if not sep or not tail.strip():
+        return text
+    return format_html('{}. <span class="so-accent">{}</span>', head, tail)

@@ -1,28 +1,31 @@
 {% extends "tracker/public_base.html" %}
 {% load charts humanize %}
+{% block body_class %}so-landing{% endblock %}
 {% block title %}{{ config.site_title }}: {{ config.landing_headline }}{% endblock %}
 
 {% block main %}
 {# ---------------------------------------------------------------- hero #}
-<section class="so-hero">
-  <div class="container-xl py-5">
-    <div class="row align-items-center g-5 py-lg-4">
-      <div class="col-lg-7">
-        <span class="so-pill mb-3">All-in-one job search</span>
-        <h1 class="display-5 so-display so-display-hero mb-3">{{ config.landing_headline }}</h1>
-        <p class="so-lead mb-4">{{ config.landing_subheadline }}</p>
-        <div class="d-flex flex-wrap gap-2 mb-3">
-          {% if user.is_authenticated %}<a class="btn btn-primary btn-lg" href="/app/">Open dashboard</a>
-          {% elif config.signup_open %}<a class="btn btn-primary btn-lg" href="{% url 'account_signup' %}">Create a free account</a>
-          <a class="btn btn-outline-secondary btn-lg" href="{% url 'account_login' %}">Sign in</a>
-          {% else %}<a class="btn btn-primary btn-lg" href="{% url 'account_login' %}">Sign in</a>{% endif %}
-          {% if board_on and stats and stats.total %}<a class="btn btn-link btn-lg" href="{% url 'openings' %}">Browse {{ stats.total|intcomma }} open jobs &rarr;</a>{% endif %}
-        </div>
-        <p class="text-secondary mb-0" style="font-size:.95rem">Free &middot; no card &middot; no AI key needed &middot; we never apply for you</p>
-      </div>
-      <div class="col-lg-5">
-        <div class="text-secondary text-uppercase mb-2" style="font-size:11px;letter-spacing:.08em">What you get after sign-in &middot; example with made-up data</div>
-        <div class="card mb-2"><div class="card-body">
+<section class="so-hero so-hero-main">
+  <div class="container-xl text-center">
+    <span class="so-pill so-pill-outline mb-4">All-in-one job search</span>
+    <h1 class="so-display so-display-hero so-headline mx-auto mb-4">{{ config.landing_headline|accent_tail }}</h1>
+    <p class="so-lead mx-auto mb-4">{{ config.landing_subheadline }}</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      {% if user.is_authenticated %}<a class="btn btn-primary btn-lg" href="/app/">Open dashboard &rarr;</a>
+      {% elif config.signup_open %}<a class="btn btn-primary btn-lg" href="{% url 'account_signup' %}">Create a free account &rarr;</a>
+      <a class="btn btn-outline-secondary btn-lg so-ghost" href="{% url 'account_login' %}">Sign in</a>
+      {% else %}<a class="btn btn-primary btn-lg" href="{% url 'account_login' %}">Sign in &rarr;</a>{% endif %}
+      {% if board_on and stats and stats.total %}<a class="btn btn-link btn-lg" href="{% url 'openings' %}">Browse {{ stats.total|intcomma }} open jobs</a>{% endif %}
+    </div>
+    <ul class="so-ticks"><li>Free, no card</li><li>No AI key needed</li><li>We never apply for you</li></ul>
+
+    <div class="so-window text-start">
+      <div class="so-window-bar" aria-hidden="true"><i></i><i></i><i></i><span>{{ request.get_host }}/app</span></div>
+      <div class="so-window-body">
+        <div class="text-secondary text-uppercase mb-3" style="font-size:11px;letter-spacing:.08em">What you get after sign-in &middot; example with made-up data</div>
+        <div class="row g-3">
+          <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
           <div class="d-flex justify-content-between align-items-start gap-2">
             <div><strong>Northwind Labs</strong> <span class="text-secondary">&mdash; Backend Engineer (.NET)</span><div class="text-secondary" style="font-size:.9rem">Kuala Lumpur &middot; hybrid</div></div>
             <div class="h2 mb-0" style="color:var(--so-success)">86%</div>
@@ -31,7 +34,9 @@
           <div class="d-flex gap-2 flex-wrap"><span class="badge bg-green-lt">Fits your places</span><span class="badge bg-primary-lt">CV tailored</span><span class="badge bg-warning-lt">Closes in 3 days</span></div>
           <div class="text-secondary mt-2" style="font-size:.9rem">9 of your 30 main skills appear in this posting. Gap: no Kubernetes listed on your CV.</div>
         </div></div>
-        <div class="card"><div class="card-body">
+          </div>
+          <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
           <div class="d-flex justify-content-between align-items-start gap-2">
             <div><strong>Contoso Retail</strong> <span class="text-secondary">&mdash; Software Engineer</span><div class="text-secondary" style="font-size:.9rem">Remote &middot; Worldwide</div></div>
             <div class="h2 mb-0" style="color:var(--so-warning)">64%</div>
@@ -39,6 +44,8 @@
           <div class="progress progress-sm my-2"><div class="progress-bar" style="width:64%;background:var(--so-warning)"></div></div>
           <span class="badge bg-secondary-lt">Cover letter ready</span>
         </div></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -64,7 +71,7 @@
   <div class="container-xl">
     <div class="text-center mb-5">
       <span class="so-eyebrow">The problem</span>
-      <h2 class="display-6 fw-bold mt-1">You should not have to visit every job site one by one</h2>
+      <h2 class="display-6 fw-bold mt-1">You should not have to visit every job site <span class="so-accent">one by one</span></h2>
       <p class="so-lead mx-auto">A normal job hunt is dozens of tabs: job boards, company career pages, a spreadsheet, five versions of your CV. {{ config.site_title }} replaces that with one search and one list.</p>
     </div>
     <div class="row g-4 align-items-stretch">
@@ -105,7 +112,7 @@
 <section class="so-section so-alt" aria-labelledby="latest-h">
   <div class="container-xl">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
-      <div><span class="so-eyebrow">Live from the search</span><h2 class="fw-bold mt-1 mb-0" id="latest-h">Fresh openings, right now</h2></div>
+      <div><span class="so-eyebrow">Live from the search</span><h2 class="fw-bold mt-1 mb-0" id="latest-h">Fresh openings, <span class="so-accent">right now</span></h2></div>
       <a class="btn btn-outline-primary" href="{% url 'openings' %}">See all {{ stats.total|intcomma }} jobs &rarr;</a>
     </div>
     <div class="row g-3">
@@ -129,23 +136,27 @@
   <div class="container-xl">
     <div class="text-center mb-5">
       <span class="so-eyebrow">How it works</span>
-      <h2 class="display-6 fw-bold mt-1">Your first ten minutes</h2>
+      <h2 class="display-6 fw-bold mt-1">Your first <span class="so-accent">ten minutes</span></h2>
       <p class="so-lead mx-auto">Four steps, nothing to install. Everything in step 2 and 3 happens by itself.</p>
     </div>
     <div class="row g-4">
       <div class="col-md-6 col-lg-3"><div class="card so-step"><div class="card-body">
+        <div class="so-art" aria-hidden="true"><div><span class="so-chip so-hit">Backend</span><span class="so-chip">Remote</span><span class="so-chip">Malaysia</span></div></div>
         <span class="so-badge mb-3">1</span><h3 class="h4">Tell us what you want</h3>
         <p class="text-secondary mb-0">The roles you are after, where you could work (your country, remote, other countries) and your CV. Three questions, and you can skip them.</p>
       </div></div></div>
       <div class="col-md-6 col-lg-3"><div class="card so-step"><div class="card-body">
+        <div class="so-art" aria-hidden="true"><div class="so-art-rows"><b style="width:90%"></b><b style="width:70%"></b><b style="width:80%"></b></div></div>
         <span class="so-badge mb-3">2</span><h3 class="h4">We search everywhere</h3>
         <p class="text-secondary mb-0">One search reads {% if stats %}{{ stats.sources_searched }}{% else %}many{% endif %} company career pages and job boards at once. The first jobs appear in under half a minute.</p>
       </div></div></div>
       <div class="col-md-6 col-lg-3"><div class="card so-step"><div class="card-body">
+        <div class="so-art" aria-hidden="true"><div class="so-art-bars"><b style="height:30%"></b><b style="height:45%"></b><b style="height:40%"></b><b style="height:62%"></b><b style="height:86%"></b></div></div>
         <span class="so-badge mb-3">3</span><h3 class="h4">We keep what fits</h3>
         <p class="text-secondary mb-0">Jobs outside your places are dropped. The rest are scored against your own skills, best first. No AI is needed, and none is used unless you connect one.</p>
       </div></div></div>
       <div class="col-md-6 col-lg-3"><div class="card so-step"><div class="card-body">
+        <div class="so-art" aria-hidden="true"><div class="so-art-doc"><b style="width:55%"></b><b></b><b></b><b style="width:70%"></b></div></div>
         <span class="so-badge mb-3">4</span><h3 class="h4">You tailor and apply</h3>
         <p class="text-secondary mb-0">Get a CV and cover letter shaped for the job, apply on the employer's site yourself, and we track the follow-ups, interviews and offers.</p>
       </div></div></div>
@@ -185,7 +196,7 @@
   <div class="container-xl">
     <div class="text-center mb-5">
       <span class="so-eyebrow">Live data</span>
-      <h2 class="display-6 fw-bold mt-1" id="market-h">What is open right now</h2>
+      <h2 class="display-6 fw-bold mt-1" id="market-h">What is open <span class="so-accent">right now</span></h2>
       <p class="so-lead mx-auto">Counts of the openings currently listed here, updated every few hours.</p>
     </div>
     <div class="row g-4">
@@ -219,7 +230,7 @@
   <div class="container-xl">
     <div class="text-center mb-5">
       <span class="so-eyebrow">Why people use it</span>
-      <h2 class="display-6 fw-bold mt-1">Everything a job hunt needs, in one place</h2>
+      <h2 class="display-6 fw-bold mt-1">Everything a job hunt needs, <span class="so-accent">in one place</span></h2>
     </div>
     <div class="row g-4">
       {% for icon, title, text in features %}
@@ -235,7 +246,7 @@
 {# ---------------------------------------------------------------- comparison #}
 <section class="so-section so-alt" aria-labelledby="compare-h">
   <div class="container-xl">
-    <div class="text-center mb-4"><span class="so-eyebrow">Compared</span><h2 class="display-6 fw-bold mt-1" id="compare-h">One tool instead of a pile of tabs</h2></div>
+    <div class="text-center mb-4"><span class="so-eyebrow">Compared</span><h2 class="display-6 fw-bold mt-1" id="compare-h">One tool instead of <span class="so-accent">a pile of tabs</span></h2></div>
     <div class="table-responsive"><table class="table so-compare card-table">
       <thead><tr><th scope="col"></th><th scope="col" class="text-center">Doing it by hand</th><th scope="col" class="text-center">A spreadsheet or notes app</th><th scope="col" class="text-center so-us">{{ config.site_title }}</th></tr></thead>
       <tbody>
@@ -256,7 +267,7 @@
     <div class="row g-4 align-items-center">
       <div class="col-lg-6">
         <span class="so-eyebrow">Trust</span>
-        <h2 class="fw-bold mt-1" id="trust-h">Private to you, honest about its limits</h2>
+        <h2 class="fw-bold mt-1" id="trust-h">Private to you, <span class="so-accent">honest about its limits</span></h2>
         <ul class="list-unstyled so-lead mb-0" style="font-size:1.05rem">
           <li class="mb-2"><span class="so-yes">&#10003;</span> Your CV, jobs and notes are visible only to you. Download or delete all of it any time.</li>
           <li class="mb-2"><span class="so-yes">&#10003;</span> No ads, no tracking cookies, and no third-party scripts on any page.</li>
@@ -286,7 +297,7 @@
   <div class="container-xl">
     <div class="text-center mb-4">
       <span class="so-eyebrow">Open source</span>
-      <h2 class="display-6 fw-bold mt-1" id="oss-h">Free software you can read, run and keep</h2>
+      <h2 class="display-6 fw-bold mt-1" id="oss-h">Free software you can <span class="so-accent">read, run and keep</span></h2>
       <p class="so-lead mx-auto" style="max-width:44rem">The whole app is open source under the Apache-2.0 licence. Use this site, or run your own copy on your computer or a small server, so your CV and notes never leave your hands.</p>
     </div>
     <div class="row g-3">
@@ -313,7 +324,7 @@
 {# ---------------------------------------------------------------- FAQ #}
 <section class="so-section so-alt" id="faq">
   <div class="container-xl" style="max-width:860px">
-    <div class="text-center mb-4"><span class="so-eyebrow">Questions</span><h2 class="display-6 fw-bold mt-1">Everything you need to know</h2></div>
+    <div class="text-center mb-4"><span class="so-eyebrow">Questions</span><h2 class="display-6 fw-bold mt-1">Everything you <span class="so-accent">need to know</span></h2></div>
     {% for question, answer in faq %}
     <details class="so-faq"><summary>{{ question }}</summary><p>{{ answer }}</p></details>
     {% endfor %}
@@ -321,9 +332,9 @@
 </section>
 
 {# ---------------------------------------------------------------- final call #}
-<section class="so-hero">
-  <div class="container-xl py-5 text-center">
-    <h2 class="display-6 fw-bold">Stop opening tabs. Start applying.</h2>
+<section class="so-final">
+  <div class="container-xl text-center so-band">
+    <h2 class="display-6 fw-bold">Stop opening tabs. <span class="so-accent">Start applying.</span></h2>
     <p class="so-lead mx-auto">Create your free account, answer three questions, and your first matches appear in about a minute.</p>
     <div class="d-flex justify-content-center flex-wrap gap-2">
       {% if user.is_authenticated %}<a class="btn btn-primary btn-lg" href="/app/">Open dashboard</a>
