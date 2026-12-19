@@ -184,3 +184,11 @@ details.so-faq p { margin: .75rem 0 0; color: var(--so-muted); }
 .so-final { padding: 4.5rem 0; }
 .so-band { padding-top: 3.5rem; padding-bottom: 3.5rem; border: 1px solid var(--so-border); border-radius: var(--so-radius); background: radial-gradient(40rem 20rem at 50% 0%, rgba(var(--tblr-primary-rgb), .16), transparent 70%), var(--so-surface); box-shadow: var(--so-shadow); }
 @media (max-width: 767.98px) { .so-hero-main { padding-top: 2.5rem; } .so-band { width: calc(100% - 20px); } .so-window-body { padding: .75rem; } }
+
+/* Public candidate directory */
+.so-person { transition: transform .15s ease, box-shadow .15s ease; }
+.so-person:hover, .so-person:focus-visible { transform: translateY(-2px); box-shadow: var(--so-shadow); }
+.so-avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--so-soft); color: var(--tblr-primary); font-weight: 700; border: 1px solid var(--so-border); }
+.so-avatar-lg { width: 72px; height: 72px; font-size: 1.5rem; }
+.so-open { display: inline-block; background: rgba(var(--so-success-rgb), .14); border: 1px solid rgba(var(--so-success-rgb), .5); border-radius: 999px; padding: 2px 12px; font-size: .85rem; font-weight: 700; }
+.so-open-card { border-color: rgba(var(--so-success-rgb), .5); }

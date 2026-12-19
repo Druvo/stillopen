@@ -63,6 +63,12 @@ export type NewToken = { token: string; record: Token; endpoint: string };
 
 export type WelcomeData = { done: boolean; target_roles: string; home_country: string; profile_cv: string; open_remote: boolean; other_places: string };
 
+export type PublicProfile = {
+  slug: string; published: boolean; indexable: boolean; display_name: string; headline: string; summary: string; location: string; skills: string;
+  years_experience: number | null; open_to_work: boolean; open_to_roles: string; work_mode: string; availability: string; contact_email: string;
+  website_url: string; linkedin_url: string; github_url: string; facebook_url: string; instagram_url: string;
+  site_enabled: boolean; blocked: boolean; live: boolean; path: string; directory_path: string; modes: { value: string; label: string }[];
+};
 export type SavedSearch = { id: number; name: string; target_roles: string; enabled: boolean };
 
 type Payload = Record<string, unknown> | FormData;
@@ -109,5 +115,8 @@ export const accountApi = {
   savedSearches: () => request<{ saved_searches: SavedSearch[] }>("GET", "/saved-searches"),
   addSavedSearch: (values: { name: string; target_roles: string }) => request<SavedSearch>("POST", "/saved-searches", values),
   toggleSavedSearch: (id: number, enabled: boolean) => request<SavedSearch>("PATCH", `/saved-searches/${id}`, { enabled }),
+  publicProfile: () => request<PublicProfile>("GET", "/public-profile"),
+  savePublicProfile: (values: Partial<PublicProfile>) => request<PublicProfile>("PUT", "/public-profile", values),
+  deletePublicProfile: () => request<{ ok: true }>("DELETE", "/public-profile"),
   removeSavedSearch: (id: number) => request<{ ok: true }>("DELETE", `/saved-searches/${id}`),
 };
