@@ -396,6 +396,11 @@ class SiteConfig(PersonalSettings):
         help_text="Show the public job board (/openings/) and its live numbers on the landing page. Only openings from sources marked "
         "'show publicly' appear, and only ones seen in the last few days.",
     )
+    public_profiles_enabled = models.BooleanField(
+        default=True,
+        help_text="Let people publish an opt-in profile page in the public candidate directory (/people/). Each person's page is off until they "
+        "turn it on themselves; switching this off hides every page and the directory at once.",
+    )
     public_details_indexable = models.BooleanField(
         default=False,
         help_text="Let search engines index each opening's own page. Off by default: those pages are short excerpts of other people's "
@@ -733,6 +738,60 @@ class SavedSearch(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.owner})"
+
+
+class PublicProfile(models.Model):
+    """A person's own page on the public candidate directory (/people/): no sign-in needed to read it.
+
+    Everything is the person's own choice and starts OFF: nothing is public until `published` is ticked, the address (email) and links
+    are only what they typed here -- never the account's email -- and a search engine is told to skip the page unless `indexable` is
+    ticked. `blocked` is the site owner's switch for abuse; the person cannot undo it."""
+
+    MODES = [("", "No preference"), ("remote", "Remote"), ("hybrid", "Hybrid"), ("onsite", "On-site"), ("relocate", "Open to relocating")]
+    LINK_HOSTS = {
+        "linkedin_url": ("linkedin.com",), "github_url": ("github.com",), "facebook_url": ("facebook.com", "fb.com"),
+        "instagram_url": ("instagram.com",), "website_url": (),
+    }
+
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="public_profile")
+    slug = models.SlugField(max_length=40, unique=True, help_text="The last part of your page's address (letters, numbers and dashes).")
+    published = models.BooleanField(default=False, help_text="Show this page to anyone with the link and in the directory. Off keeps it private.")
+    indexable = models.BooleanField(default=False, help_text="Let search engines such as Google list your page. Off by default.")
+    display_name = models.CharField(max_length=80, blank=True)
+    headline = models.CharField(max_length=120, blank=True, help_text="One line, e.g. Senior .NET engineer.")
+    summary = models.TextField(max_length=1500, blank=True, help_text="A few sentences about you.")
+    location = models.CharField(max_length=80, blank=True, help_text="A city or country; as general as you like.")
+    skills = models.TextField(blank=True, help_text="Up to 20 skills, one per line.")
+    years_experience = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MaxValueValidator(60)])
+    open_to_work = models.BooleanField(default=False, help_text="Show an \"Open to work\" badge on your card and page.")
+    open_to_roles = models.TextField(blank=True, help_text="Roles you are open to, one per line (up to 8).")
+    work_mode = models.CharField(max_length=10, choices=MODES, blank=True)
+    availability = models.CharField(max_length=60, blank=True, help_text="e.g. Available in 30 days.")
+    contact_email = models.EmailField(max_length=120, blank=True, help_text="Shown on your page for anyone to read. Leave blank to show none.")
+    website_url = models.URLField(max_length=200, blank=True)
+    linkedin_url = models.URLField(max_length=200, blank=True)
+    github_url = models.URLField(max_length=200, blank=True)
+    facebook_url = models.URLField(max_length=200, blank=True)
+    instagram_url = models.URLField(max_length=200, blank=True)
+    blocked = models.BooleanField(default=False, help_text="Hidden by the site owner (for example after a report). The person cannot change this.")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "id"]
+
+    def __str__(self):
+        return f"{self.display_name or self.slug} ({self.owner})"
+
+    @property
+    def visible(self) -> bool:
+        return self.published and not self.blocked and self.owner.is_active
+
+    def skill_list(self) -> list[str]:
+        return [l.strip() for l in self.skills.splitlines() if l.strip()][:20]
+
+    def role_list(self) -> list[str]:
+        return [l.strip() for l in self.open_to_roles.splitlines() if l.strip()][:8]
 
 
 class SearchArea(models.Model):

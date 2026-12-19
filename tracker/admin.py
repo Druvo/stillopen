@@ -12,6 +12,7 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 
 from .models import (
     PrepPlan,
+    PublicProfile,
     AIUsageEvent,
     Application,
     Bucket,
@@ -193,7 +194,7 @@ class SiteConfigAdmin(ModelAdmin):
             "Job board",
             {
                 "classes": ("tab",),
-                "fields": ("public_board_enabled", "public_details_indexable", "contact_email"),
+                "fields": ("public_board_enabled", "public_details_indexable", "public_profiles_enabled", "contact_email"),
                 "description": "The public job board (/openings/) shows openings from sources marked 'Show publicly' under Job sources, each with a short excerpt "
                 "and a credit link to the original. Remotive's terms forbid this, so it is off for Remotive.",
             },
@@ -687,3 +688,27 @@ class PrepPlanAdmin(ModelAdmin):
     search_fields = ("title", "owner__username", "owner__email")
     readonly_fields = ("owner", "application", "gap_skills", "generator", "progress", "error", "created_at", "approved_at")
     exclude = ()
+
+
+@admin.register(PublicProfile)
+class PublicProfileAdmin(ModelAdmin):
+    """The site owner's view of the public candidate directory: find a page, hide one that was reported. Only `blocked` can be changed here."""
+
+    list_display = ("slug", "display_name", "owner", "published", "open_to_work", "blocked", "updated_at")
+    list_filter = ("published", "open_to_work", "blocked")
+    search_fields = ("slug", "display_name", "owner__username", "owner__email")
+    actions = ("hide_pages", "unhide_pages")
+
+    def get_readonly_fields(self, request, obj=None):
+        return [f.name for f in PublicProfile._meta.fields if f.name != "blocked"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description="Hide the selected pages from the public")
+    def hide_pages(self, request, queryset):
+        self.message_user(request, f"Hid {queryset.update(blocked=True)} page(s).")
+
+    @admin.action(description="Show the selected pages again")
+    def unhide_pages(self, request, queryset):
+        self.message_user(request, f"Showed {queryset.update(blocked=False)} page(s) again.")

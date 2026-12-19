@@ -1,0 +1,62 @@
+{% extends "tracker/public_base.html" %}
+{% block title %}Find talent | {{ config.site_title }}{% endblock %}
+{% block description %}People who chose to share a public profile, and who is open to work. No sign-in needed to look.{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+
+{% block main %}
+<section class="so-hero">
+  <div class="container-xl py-4 py-lg-5">
+    <span class="so-eyebrow">Candidates</span>
+    <h1 class="so-display so-display-hero mt-1 mb-2">Find talent</h1>
+    <p class="so-lead mb-4">People who chose to share a public profile. Everything here is written by the person themselves, and only what they decided to show.</p>
+    <form method="get" class="card"><div class="card-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5"><label class="form-label mb-1" for="q">Name, skill, role or place</label><input type="search" class="form-control" id="q" name="q" value="{{ filters.q }}" placeholder="e.g. .NET, Dubai, product designer" autocomplete="off"></div>
+        <div class="col-6 col-md-3"><label class="form-label mb-1" for="mode">Works</label>
+          <select class="form-select" id="mode" name="mode"><option value="">Any way</option>{% for key, label in modes %}<option value="{{ key }}" {% if key == filters.mode %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-6 col-md-2"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="open" name="open" value="1" {% if filters.open %}checked{% endif %}><label class="form-check-label" for="open">Open to work</label></div></div>
+        <div class="col-12 col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill" type="submit">Search</button>{% if filters.q or filters.mode or filters.open %}<a class="btn btn-outline-secondary" href="{% url 'people' %}">Clear</a>{% endif %}</div>
+      </div>
+    </div></form>
+  </div>
+</section>
+
+<section class="pb-5">
+  <div class="container-xl">
+    {% if cards %}
+    <div class="row g-3">
+      {% for c in cards %}{% with p=c.profile %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <a class="card h-100 so-person text-reset text-decoration-none" href="{% url 'person_detail' p.slug %}">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <span class="so-avatar" aria-hidden="true">{{ c.initials }}</span>
+              <div class="min-w-0">
+                <h2 class="h4 mb-0 text-truncate">{{ p.display_name }}</h2>
+                {% if p.location %}<div class="text-secondary small text-truncate">{{ p.location }}</div>{% endif %}
+              </div>
+            </div>
+            <p class="mb-2">{{ p.headline }}</p>
+            {% if p.open_to_work %}<div class="mb-2"><span class="so-open">Open to work</span>{% if p.availability %} <span class="text-secondary small">{{ p.availability }}</span>{% endif %}</div>{% endif %}
+            <div class="mt-auto">{% for s in c.skills %}<span class="so-chip">{{ s }}</span>{% endfor %}{% if c.more_skills %}<span class="text-secondary small">+{{ c.more_skills }} more</span>{% endif %}</div>
+          </div>
+        </a>
+      </div>
+      {% endwith %}{% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+    <nav class="mt-4 d-flex gap-2" aria-label="Pages">
+      {% if page.has_previous %}<a class="btn btn-outline-secondary" href="?{% if query %}{{ query }}&{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+      <span class="align-self-center text-secondary">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-outline-secondary" href="?{% if query %}{{ query }}&{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="card"><div class="card-body">
+      <p class="mb-1">{% if filters.q or filters.mode or filters.open %}Nobody matches those filters.{% else %}Nobody has published a profile yet.{% endif %}</p>
+      {% if config.signup_open %}<p class="text-secondary mb-0">Looking for work? <a href="{% url 'account_signup' %}">Create a free account</a> and publish yours from the app.</p>{% endif %}
+    </div></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
