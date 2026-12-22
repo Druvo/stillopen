@@ -77,7 +77,7 @@ export function ConnectionsPage() {
                 <h3 className="font-semibold">What it never does</h3>
                 <ul className="ml-5 list-disc text-sm">
                   <li>It never sends anything by itself, on a schedule, or for an AI assistant.</li>
-                  <li>It never reads your mail by itself or in the background. It reads a job's own conversation, and LinkedIn's job-alert emails only when you press the button for them.</li>
+                  <li>It never reads your mail by itself or in the background. It reads a job&apos;s own conversation, and LinkedIn&apos;s job-alert emails only when you press the button for them.</li>
                   <li>It never keeps whole emails: only who wrote, when, and a short snippet. From a job alert it keeps only the jobs you tick.</li>
                   <li>It never touches calendar events it did not create.</li>
                 </ul>
