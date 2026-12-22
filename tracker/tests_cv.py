@@ -272,6 +272,18 @@ class Export(TestCase):
         self.assertIn('<a href="https://example.com/a?b=1&amp;c=2" rel="noopener noreferrer">good</a>', out)
         self.assertIn("<li>", out)
 
+    def test_the_same_text_gives_the_same_docx_bytes_whatever_the_clock_says(self):
+        from docx import Document
+
+        # The Gmail send confirm hashes the attachment; zip entries used to carry the current time, so a preview and a
+        # send a few seconds apart looked like different messages.
+        with mock.patch("time.localtime", return_value=(2026, 1, 1, 10, 0, 0, 0, 1, 0)):
+            first = cvexport.to_docx(MASTER)
+        with mock.patch("time.localtime", return_value=(2026, 1, 1, 10, 0, 6, 0, 1, 0)):
+            second = cvexport.to_docx(MASTER)
+        self.assertEqual(first, second)
+        self.assertEqual(Document(io.BytesIO(first)).paragraphs[0].text, Document(io.BytesIO(second)).paragraphs[0].text)
+
     def test_docx_is_a_plain_single_column_document(self):
         from docx import Document
 

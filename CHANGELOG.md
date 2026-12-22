@@ -13,6 +13,7 @@ image. Details, version rules and rollback: [docs/RELEASING.md](docs/RELEASING.m
 New things people can do, and updated dependencies. Migrations run on start and your data is kept; take a backup first as usual ([docs/SELF-HOSTING.md](docs/SELF-HOSTING.md#backups)).
 
 - Updated dependencies: Django 6.1, psycopg 3.3.10 or later, pypdf 7.4 or later.
+- Fixed: sending an application from your own Gmail with a CV or cover letter attached no longer stops with "The message changed since you looked at it". The attached file is now identical every time it is made from the same text, so the preview you checked is the message that goes out.
 - A public candidate directory at `/people/`: anyone can publish a profile page (name, headline, skills, an "Open to work" badge, and the contact email and links they choose), shown as cards and a details page with no sign-in to read. Off until the person publishes, search engines are told to skip it unless they agree, and the site owner can switch the directory off or hide a page from the admin.
 - A "Forgot password?" link on the sign-in page, and a deadline reminder email (sent by the follow-up cron, once per deadline, when the site owner has reminder emails on; each person can turn it off).
 - Notices can be copied to your own Discord channel (paste a webhook) or Telegram chat (once the site owner adds a bot token under Site configuration). Off until you connect one.

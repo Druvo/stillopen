@@ -3,6 +3,7 @@ import difflib
 import html
 import io
 import re
+import zipfile
 
 from docx import Document as DocxDocument
 from docx.shared import Inches, Pt, RGBColor
@@ -131,7 +132,19 @@ def to_docx(markdown: str, template: str = DEFAULT_TEMPLATE) -> bytes:
     doc.core_properties.title = ""
     buffer = io.BytesIO()
     doc.save(buffer)
-    return buffer.getvalue()
+    return _fixed_zip_times(buffer.getvalue())
+
+
+def _fixed_zip_times(data: bytes) -> bytes:
+    """The same text must give the same bytes: zipfile stamps each entry with the clock, and the Gmail send confirm compares a hash of the attachment."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+        for item in src.infolist():
+            info = zipfile.ZipInfo(item.filename, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = item.external_attr
+            dst.writestr(info, src.read(item.filename))
+    return out.getvalue()
 
 
 def line_diff(old: str, new: str) -> list[tuple[str, str]]:
