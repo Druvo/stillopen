@@ -16,9 +16,9 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         config = SiteConfig.load()
         changed = []
-        for field, old, new in (("privacy_text", legal.OLD_PRIVACY, legal.PRIVACY), ("terms_text", legal.OLD_TERMS, legal.TERMS)):
+        for field, olds, new in (("privacy_text", (legal.OLD_PRIVACY, legal.PREVIOUS_PRIVACY), legal.PRIVACY), ("terms_text", (legal.OLD_TERMS,), legal.TERMS)):
             current = (getattr(config, field) or "").strip()
-            if opts["force"] or not current or current == old.strip():
+            if opts["force"] or not current or current in {old.strip() for old in olds}:
                 setattr(config, field, new)
                 changed.append(field)
             else:

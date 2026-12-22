@@ -256,7 +256,6 @@ def sitemap(request):
         )
     ]
     if config.public_profiles_enabled:
-        urls.append((request.build_absolute_uri(reverse("people")), None))
         for profile in people.visible().filter(indexable=True).order_by("-updated_at")[:SITEMAP_LIMIT]:
             urls.append((request.build_absolute_uri(reverse("person_detail", args=[profile.slug])), profile.updated_at.date().isoformat()))
     if config.public_board_enabled:

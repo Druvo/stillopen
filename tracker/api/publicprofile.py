@@ -59,5 +59,15 @@ def put_public_profile(request, payload: Raw):
 
 @router.delete("/public-profile", summary="Take the page down and delete what was typed into it")
 def delete_public_profile(request):
-    PublicProfile.objects.filter(owner=request.user).delete()
+    row = _own(request.user)
+    if row is None:
+        return {"ok": True}
+    if not row.blocked:
+        row.delete()
+        return {"ok": True}
+    # A page the site owner hid keeps that mark, or deleting and saving again would put it straight back. Everything typed into it still goes.
+    for name in FIELDS:
+        if name != "slug":
+            setattr(row, name, PublicProfile._meta.get_field(name).get_default())
+    row.save()
     return {"ok": True}

@@ -136,6 +136,20 @@ class PublicPages(Base):
         self.assertContains(self.client.get(f"/people/{self.slug}/"), 'content="index,follow"')
         self.assertIn(self.slug, self.client.get("/sitemap.xml").content.decode())
 
+    def test_the_noindex_directory_is_not_in_the_sitemap(self):
+        self.assertNotIn("/people/<", self.client.get("/sitemap.xml").content.decode())
+
+    def test_deleting_a_hidden_page_does_not_bring_it_back(self):
+        PublicProfile.objects.filter(slug=self.slug).update(blocked=True)
+        self.client.login(username="ada", password=PW)
+        self.client.delete("/api/v1/public-profile")
+        row = PublicProfile.objects.get(owner=self.ada)
+        self.assertEqual((row.display_name, row.contact_email, row.published), ("", "", False))
+        data = put(self.client, GOOD).json()
+        self.assertTrue(data["blocked"])
+        self.assertFalse(data["live"])
+        self.assertEqual(self.client.get(f"/people/{data['slug']}/").status_code, 404)
+
     def test_filters(self):
         self.client.login(username="bob", password=PW)
         put(self.client, {"display_name": "Bob Builder", "headline": "Designer", "published": True, "skills": "Figma", "work_mode": "remote"})

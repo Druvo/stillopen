@@ -7,11 +7,15 @@ import re
 
 PRIVACY = """Who runs this site: [name of the person or organisation], reachable at [contact email].
 
-What we store: your account (email, username and a one-way hash of your password); the CV text and documents you add (the files themselves are read for their text and then discarded); your job preferences and the places you would work; the jobs you track with your notes and scores; and the interviews, contacts, referrals, offers and cover letters you save. We also keep a short log of your job searches. API keys you add are stored encrypted and are never shown again.
+What we store: your account (email, username and a one-way hash of your password); the CV text and documents you add (the files themselves are read for their text and then discarded); your job preferences and the places you would work; the jobs you track with your notes and scores; and the interviews, contacts, referrals, offers and cover letters you save, and your public profile if you make one. We also keep a short log of your job searches. API keys you add are stored encrypted and are never shown again.
 
-What the job search reads: job lists that employers and job sites publish openly. Reading them sends nothing about you. If the site owner has switched on Jooble, the job titles you are looking for and a country name are sent to Jooble so it can search for you, never your name, email or CV.
+What the job search reads: job lists that employers and job sites publish openly. Reading them sends nothing about you. If the site owner has switched on Jooble, the job titles you are looking for and a country name are sent to Jooble so it can search for you, never your name, email or CV. Other country searches work the same way where they are switched on (for example Adzuna, JobTech Sweden, Get on Board and Cerulean): they receive your target roles, sometimes with a country, and nothing else about you.
 
-Who sees your data: only you. Job postings the search finds are shared facts about the job market, so a posting can show up in other people's searches too, but nobody can see that you tracked it. Site administrators can reach the database for maintenance, so the number of administrators is kept small.
+Who sees your data: only you, except what you choose to publish or connect below. Job postings the search finds are shared facts about the job market, so a posting can show up in other people's searches too, but nobody can see that you tracked it. Site administrators can reach the database for maintenance, so the number of administrators is kept small.
+
+Public profile (optional): if you publish one, what you typed into it, including any contact email and links you added, can be read by anyone without signing in. It stays private until you publish it, search engines are asked to skip it unless you allow them, and you can take it down at any time.
+
+Connections (optional): if you connect your Google account, the app reads replies in a job's own conversation and, only when you press the button, your recent LinkedIn job-alert emails; it sends an email only after you confirm that exact message, and adds events to your calendar only if you switch that on. If you connect Discord or Telegram, the title and text of your notices are sent there.
 
 AI features (optional): only when you press a button that needs an AI, the job description, your preferences and the relevant parts of your CV are sent to the AI provider you chose, using your own key. The free keyword checks never leave this server.
 
@@ -57,6 +61,29 @@ AI features: only when you press Evaluate, the job description, your preferences
 Your control: you can export all of your data and delete your account, with everything attached to it, from the Profile page at any time.
 
 (Site owner: replace this text in the admin under Site configuration > Legal with your own policy, including who operates the service and how to contact you.)"""
+
+# the default shipped up to 0.2.0: replaced automatically only where the owner never edited it
+PREVIOUS_PRIVACY = """Who runs this site: [name of the person or organisation], reachable at [contact email].
+
+What we store: your account (email, username and a one-way hash of your password); the CV text and documents you add (the files themselves are read for their text and then discarded); your job preferences and the places you would work; the jobs you track with your notes and scores; and the interviews, contacts, referrals, offers and cover letters you save. We also keep a short log of your job searches. API keys you add are stored encrypted and are never shown again.
+
+What the job search reads: job lists that employers and job sites publish openly. Reading them sends nothing about you. If the site owner has switched on Jooble, the job titles you are looking for and a country name are sent to Jooble so it can search for you, never your name, email or CV.
+
+Who sees your data: only you. Job postings the search finds are shared facts about the job market, so a posting can show up in other people's searches too, but nobody can see that you tracked it. Site administrators can reach the database for maintenance, so the number of administrators is kept small.
+
+AI features (optional): only when you press a button that needs an AI, the job description, your preferences and the relevant parts of your CV are sent to the AI provider you chose, using your own key. The free keyword checks never leave this server.
+
+Email: we email you to confirm your address (where email is set up) and, only if you turn them on, interview reminders, follow-up reminders and job alerts.
+
+Cookies: one to keep you signed in and one to protect forms. There are no advertising or tracking cookies, and pages load no third-party scripts, fonts or images.
+
+Keeping and deleting: your data stays until you delete it. On your Profile page you can export everything as a file, or delete your account and everything attached to it, straight away. Backups are cleared as they rotate out, within [how long backups are kept].
+
+Your rights: [say how people can ask for access, correction or deletion, and which data-protection law applies where you operate].
+
+Changes: [say how people are told when this page changes].
+
+(Site owner: replace every [bracketed part], and have this reviewed for your country. This is a starting template, not legal advice.)"""
 
 OLD_TERMS = """This service is provided as is. You are responsible for the content you add and for checking any job posting yourself before applying. The match percentages and summaries are automated estimates, not advice, and can be wrong.
 
