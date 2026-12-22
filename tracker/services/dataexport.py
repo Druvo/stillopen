@@ -84,6 +84,13 @@ def build(user) -> dict:
             {"name": s.name, "connector": s.connector, "board_token": s.board_token, "enabled": s.enabled}
             for s in user.job_sources.all()
         ],
+        "public_profile": (
+            {f: getattr(user.public_profile, f) for f in (
+                "slug", "published", "indexable", "display_name", "headline", "summary", "location", "skills", "years_experience",
+                "open_to_work", "open_to_roles", "work_mode", "availability", "contact_email", "website_url", "linkedin_url",
+                "github_url", "facebook_url", "instagram_url")}
+            if hasattr(user, "public_profile") else None
+        ),
         "saved_searches": [
             {"name": s.name, "target_roles": s.target_roles, "enabled": s.enabled}
             for s in user.saved_searches.all()

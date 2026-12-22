@@ -4,15 +4,29 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.
 
 **Release flow.** Work is listed under **Unreleased**. To release: move the entries into a new `## X.Y.Z - YYYY-MM-DD` section, update `VERSION`, commit, then
 `git tag vX.Y.Z && git push --tags`. The release workflow publishes that section as the GitHub release notes and the image workflow builds the container
-image. Details, version rules and rollback: [docs/RELEASING.md](docs/RELEASING.md). Until the first tag, `main` is the supported version.
-All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). There are no numbered releases yet; `main` is the
-supported version, so entries are grouped under **Unreleased** until the first tag.
-- Interview and company depth: a hiring-process timeline per job (stages in order, outcome incl. no-show, "Round 2 of 4, passed", only *suggests* a status), interviewers linked to your contacts, "This came up" ticks with a tally on prep questions, a personal question bank (tags, search, links to jobs/stages) and company pages (jobs, contacts, interviews, offers, notes, https links kept as text, watch star).
+image. Details, version rules and rollback: [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
 
 - App sign-in through the website's own page: a "Sign in with Google, GitHub or Facebook" button in the Android app opens the site's sign-in page in the phone's browser (so every method the site offers works, including Clerk), then hands back a one-time code that is traded for a normal token together with a secret only the app holds (`/auth/mobile/start`, `finish`, `exchange`). The app never sees a provider password or token.
 - The "Get the Android app" page is now a full public page for the app (what you get, screenshots, install steps, questions) and is linked from the top menu and footer.
+
+## 0.2.0 - 2026-12-22
+
+New things people can do, and updated dependencies. Migrations run on start and your data is kept; take a backup first as usual ([docs/SELF-HOSTING.md](docs/SELF-HOSTING.md#backups)).
+
+- Updated dependencies: Django 6.1, psycopg 3.3.10 or later, pypdf 7.4 or later.
+- A public candidate directory at `/people/`: anyone can publish a profile page (name, headline, skills, an "Open to work" badge, and the contact email and links they choose), shown as cards and a details page with no sign-in to read. Off until the person publishes, search engines are told to skip it unless they agree, and the site owner can switch the directory off or hide a page from the admin.
+- A "Forgot password?" link on the sign-in page, and a deadline reminder email (sent by the follow-up cron, once per deadline, when the site owner has reminder emails on; each person can turn it off).
+- Notices can be copied to your own Discord channel (paste a webhook) or Telegram chat (once the site owner adds a bot token under Site configuration). Off until you connect one.
+- More company job boards you can add: Teamtailor, Personio, Rippling and Workday (paste the careers page address). Workday is read from the list its own careers page loads, which is not a documented API, so nothing seeds it and it may refuse busy searches.
+
+## 0.1.0 - 2026-12-16
+
+The first numbered release. StillOpen searches company career pages and job boards for you, keeps the openings you can really take, tailors your CV and cover letter with a fact check, and tracks every application. You press apply yourself. Run it with Docker: see [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md).
+
+- A redesigned landing page, and updated dependencies (django-allauth, gunicorn, WhiteNoise, dj-database-url).
+- Interview and company depth: a hiring-process timeline per job (stages in order, outcome incl. no-show, "Round 2 of 4, passed", only *suggests* a status), interviewers linked to your contacts, "This came up" ticks with a tally on prep questions, a personal question bank (tags, search, links to jobs/stages) and company pages (jobs, contacts, interviews, offers, notes, https links kept as text, watch star).
 
 - Android app download: a public "Get the Android app" page at `/android/` (install steps, this server's address, a link that fills the address into the app) and an admin setting for where the file comes from (Site configuration > Mobile app, or a file at `media/downloads/stillopen.apk`). The app asks for the server address on sign-in, so one file works for every server.
 - Sign-in and email verification through Clerk (optional, off until a publishable and secret key are set in Site configuration > Clerk sign-in or in `CLERK_PUBLISHABLE_KEY`/`CLERK_SECRET_KEY`). The sign-in and sign-up pages then show Clerk's forms; we check the signed session token and Clerk's own word that the email is verified before opening a normal session. A Clerk person is always a new account here (never matched to an older one by email); registration follows the existing open/closed switch. Staff keep the admin password login.
@@ -166,9 +180,7 @@ supported version, so entries are grouped under **Unreleased** until the first t
 [Unreleased]: https://github.com/Druvo/stillopen/commits/main
 
 
-## 0.1.0 - unreleased draft
-
-The first public version. Not tagged yet: when it is, this heading gets the release date and the Unreleased entries above move here.
+### The first version
 
 - Searches 100+ job sources with no setup and no AI key, checks which postings are still open and flags reposts and ghost jobs.
 - Tracks every application from saved to offer, with interviews, contacts, referrals and offers; the numbers page shows plain counts.

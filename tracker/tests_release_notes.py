@@ -60,18 +60,25 @@ class Extract(SimpleTestCase):
 
 
 class RealChangelog(SimpleTestCase):
-    def test_the_first_release_is_drafted_and_not_yet_publishable(self):
+    def test_the_first_release_is_dated_and_publishable(self):
         text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("## 0.1.0 - unreleased draft", text)
-        self.assertLess(text.index("## [Unreleased]"), text.index("## 0.1.0"))
-        with self.assertRaisesRegex(release_notes.ReleaseNotesError, "unreleased draft"):
-            release_notes.extract(text, "v0.1.0")
+        self.assertLess(text.index("## [Unreleased]"), text.index("## 0.1.0 - 2026-12-16"))
+        notes = release_notes.extract(text, "v0.1.0")
+        self.assertIn("### The first version", notes)
 
-    def test_command_line_exits_1_with_the_error_on_stderr(self):
+    def test_the_current_version_is_publishable(self):
+        text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        version = (ROOT / "VERSION").read_text().strip()
+        self.assertTrue(release_notes.extract(text, f"v{version}").strip())
+
+    def test_command_line_prints_a_version_or_exits_with_the_error(self):
         script = str(ROOT / "scripts" / "release_notes.py")
-        done = subprocess.run([sys.executable, "-I", script, "v0.1.0"], capture_output=True, text=True)
-        self.assertEqual(done.returncode, 1)
-        self.assertIn("unreleased draft", done.stderr)
-        self.assertEqual(done.stdout, "")
+        done = subprocess.run([sys.executable, "-I", script, "v0.1.0"], capture_output=True)
+        self.assertEqual(done.returncode, 0)
+        self.assertIn(b"first numbered release", done.stdout)
+        missing = subprocess.run([sys.executable, "-I", script, "v9.9.9"], capture_output=True, text=True)
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn("no section", missing.stderr)
+        self.assertEqual(missing.stdout, "")
         usage = subprocess.run([sys.executable, "-I", script], capture_output=True, text=True)
         self.assertEqual(usage.returncode, 2)

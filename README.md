@@ -392,6 +392,16 @@ Browser tests and the README pictures: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 If StillOpen helps your search, star it on GitHub, tell someone who is job hunting, report a source that is missing for your country, or send a fix ([CONTRIBUTING.md](CONTRIBUTING.md)). Sponsorship, when it is set up, will appear as the Sponsor button on the repository.
 
+## Star History
+
+<a href="https://www.star-history.com/?repos=Druvo%2Fstillopen&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Druvo/stillopen&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Druvo/stillopen&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=Druvo/stillopen&type=date&legend=top-left" />
+ </picture>
+</a>
+
 ## License
 
 Copyright 2026 Zahid Hasan and the StillOpen contributors. Licensed under the [Apache License 2.0](LICENSE); see [NOTICE](NOTICE) for third-party components. Job postings shown by the app belong to the employers and sites that published them.

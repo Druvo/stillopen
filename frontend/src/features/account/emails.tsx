@@ -18,7 +18,7 @@ export function EmailsCard({ data, onSaved }: { data: ProfileData; onSaved: (nex
   const form = useSubmit();
   const [draft, setDraft] = useState<EmailChoices>(choicesOf(data.profile));
   const rows = emailRows(data.profile, data.site, draft);
-  const tick: Record<string, keyof EmailChoices | null> = { followups: "email_followups", interviews: "email_interviews", weekly: "email_weekly", alerts: null };
+  const tick: Record<string, keyof EmailChoices | null> = { followups: "email_followups", deadlines: "email_deadlines", interviews: "email_interviews", weekly: "email_weekly", alerts: null };
   const save = form.handle(async () => {
     const next = await accountApi.saveProfile({ ...draft });
     onSaved(next);

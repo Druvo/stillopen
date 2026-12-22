@@ -1,5 +1,6 @@
 import re
 import time
+import re
 from urllib.parse import urlparse
 
 from allauth.account.forms import SignupForm as AllauthSignupForm
@@ -8,6 +9,7 @@ from django.conf import settings
 from django.core import signing
 
 from .models import (
+    PublicProfile,
     Application, Contact, Interview, JobSource, KnowledgeSource, Offer, PersonalSettings, Referral, SavedSearch, SearchArea, UserProfile,
 )
 from .services import abuse, geo, knowledge
@@ -258,7 +260,7 @@ class ProfileForm(forms.ModelForm):
         fields = [
             "target_roles", "home_country", "employment_types", "seniority_levels", "industries", "languages",
             "notice_period", "salary_floor", "deal_breakers", "about", "profile_cv", "scan_digest_enabled", "draft_ahead_enabled", "weekly_digest_enabled", "timezone",
-            "email_followups", "email_interviews", "email_weekly",
+            "email_followups", "email_deadlines", "email_interviews", "email_weekly",
         ]
         widgets = {
             "target_roles": forms.Textarea(attrs={"rows": 3, "placeholder": "Senior Backend Engineer\nSolutions Architect"}),
@@ -611,8 +613,20 @@ def board_token_from(connector: str, raw: str) -> str:
 
     parsed = urlparse(raw)
     host = (parsed.hostname or "").lower()
-    if connector == "recruitee" and host.endswith(".recruitee.com"):
-        return host[: -len(".recruitee.com")]
+    for name, suffix in (("recruitee", ".recruitee.com"), ("teamtailor", ".teamtailor.com"), ("personio", ".jobs.personio.de"), ("personio", ".jobs.personio.com")):
+        if connector == name and host.endswith(suffix):
+            return host[: -len(suffix)]
+    if connector == "rippling" and host == "ats.rippling.com":
+        parts = [p for p in parsed.path.split("/") if p]
+        if parts and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[0]):  # a language prefix
+            parts = parts[1:]
+        return parts[0] if parts else ""
+    if connector == "workday":
+        found = re.fullmatch(r"([a-z0-9-]+)\.(wd\d{1,3})\.myworkdayjobs\.com", host)
+        parts = [p for p in parsed.path.split("/") if p]
+        if parts and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[0]):
+            parts = parts[1:]
+        return f"{found[1]}_{found[2]}_{parts[0]}" if found and parts else ""
     if host in _BOARD_HOSTS.get(connector, ()):
         return next((p for p in parsed.path.split("/") if p), "")
     return ""
@@ -622,7 +636,7 @@ class OwnSourceForm(forms.Form):
     connector = forms.ChoiceField(
         choices=[(c, label) for c, label in JobSource.CONNECTORS if c in JobSource.OWN_CONNECTORS],
         label="Which hiring system does the company use?",
-        help_text="Check the address of the company's careers page: boards.greenhouse.io/..., jobs.lever.co/..., jobs.ashbyhq.com/..., jobs.smartrecruiters.com/... or ....recruitee.com.",
+        help_text="Check the address of the company's careers page: boards.greenhouse.io/..., jobs.lever.co/..., jobs.ashbyhq.com/..., jobs.smartrecruiters.com/..., ....recruitee.com, ....teamtailor.com, ....jobs.personio.de, ats.rippling.com/... or ....myworkdayjobs.com/...",
     )
     board_token = forms.CharField(
         max_length=300, label="The company's name in that address, or paste the careers page address",
@@ -656,3 +670,106 @@ class OwnSourceForm(forms.Form):
             cleaned["board_token"] = token
             cleaned["name"] = (cleaned.get("name") or "").strip() or token
         return cleaned
+
+
+class PublicProfileForm(forms.ModelForm):
+    """What a person puts on their public candidate page. Every rule for it lives here: https-only links on the right site, short lists,
+    and a page cannot go public without a name and a headline. The account's own email is never a default for the contact address."""
+
+    class Meta:
+        model = PublicProfile
+        fields = ["slug", "published", "indexable", "display_name", "headline", "summary", "location", "skills", "years_experience",
+                  "open_to_work", "open_to_roles", "work_mode", "availability", "contact_email", "website_url", "linkedin_url",
+                  "github_url", "facebook_url", "instagram_url"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["slug"].required = False
+        for name in PublicProfile.LINK_HOSTS:
+            self.fields[name].assume_scheme = "https"
+
+    def clean_slug(self):
+        from .services import people
+
+        slug = (self.cleaned_data.get("slug") or "").strip().lower()
+        if not slug:
+            return self.instance.slug or ""
+        if not people.SLUG_RE.match(slug) or "--" in slug:
+            raise forms.ValidationError("Use 4 to 40 letters, numbers or single dashes, starting and ending with a letter or number.")
+        if slug in people.RESERVED:
+            raise forms.ValidationError("That address is taken. Try another.")
+        if PublicProfile.objects.filter(slug=slug).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("That address is taken. Try another.")
+        return slug
+
+    def _one_line(self, name, label):
+        value = " ".join((self.cleaned_data.get(name) or "").split())
+        self.cleaned_data[name] = value
+        return value
+
+    def clean_display_name(self):
+        return self._one_line("display_name", "name")
+
+    def clean_headline(self):
+        return self._one_line("headline", "headline")
+
+    def clean_location(self):
+        return self._one_line("location", "location")
+
+    def clean_availability(self):
+        return self._one_line("availability", "availability")
+
+    def _lines(self, name, most, longest, what):
+        lines = [" ".join(l.split()) for l in (self.cleaned_data.get(name) or "").splitlines() if l.strip()]
+        lines = list(dict.fromkeys(lines))
+        if len(lines) > most:
+            raise forms.ValidationError(f"Add at most {most} {what}.")
+        if any(len(l) > longest for l in lines):
+            raise forms.ValidationError(f"Keep each line under {longest} characters.")
+        return "\n".join(lines)
+
+    def clean_skills(self):
+        return self._lines("skills", 20, 40, "skills")
+
+    def clean_open_to_roles(self):
+        return self._lines("open_to_roles", 8, 60, "roles")
+
+    def clean_summary(self):
+        return (self.cleaned_data.get("summary") or "").strip()
+
+    def _link(self, name):
+        url = (self.cleaned_data.get(name) or "").strip()
+        if not url:
+            return ""
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            raise forms.ValidationError("Use a full https:// address.")
+        hosts = PublicProfile.LINK_HOSTS[name]
+        host = parsed.hostname.lower()
+        if hosts and not any(host == h or host.endswith("." + h) for h in hosts):
+            raise forms.ValidationError(f"This should be a {hosts[0]} address.")
+        return url
+
+    def clean_website_url(self):
+        return self._link("website_url")
+
+    def clean_linkedin_url(self):
+        return self._link("linkedin_url")
+
+    def clean_github_url(self):
+        return self._link("github_url")
+
+    def clean_facebook_url(self):
+        return self._link("facebook_url")
+
+    def clean_instagram_url(self):
+        return self._link("instagram_url")
+
+    def clean(self):
+        data = super().clean()
+        if data.get("published"):
+            if not data.get("display_name"):
+                self.add_error("display_name", "Add the name to show before you publish.")
+            if not data.get("headline"):
+                self.add_error("headline", "Add a one-line headline before you publish.")
+        return data

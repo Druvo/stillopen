@@ -12,6 +12,7 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 
 from .models import (
     PrepPlan,
+    PublicProfile,
     AIUsageEvent,
     Application,
     Bucket,
@@ -50,6 +51,11 @@ class SiteConfigForm(forms.ModelForm):
         help_text="Free key from jooble.org/api/about. Leave blank to keep the saved key. The JOOBLE_API_KEY environment variable takes precedence.",
     )
 
+    telegram_bot_token = forms.CharField(
+        required=False, widget=forms.PasswordInput(render_value=False), label="Telegram bot token",
+        help_text="From @BotFather. Switches on Telegram alerts for people who connect their own chat. Stored encrypted and never shown again. "
+        "Leave blank to keep the saved one. The TELEGRAM_BOT_TOKEN environment variable takes precedence.",
+    )
     adzuna_app_key = forms.CharField(
         required=False, widget=forms.PasswordInput(render_value=False),
         help_text="The key that goes with the app id (developer.adzuna.com > your dashboard). Stored encrypted and never shown again. "
@@ -95,6 +101,8 @@ class SiteConfigForm(forms.ModelForm):
         obj = super().save(commit=False)
         if self.cleaned_data.get("adzuna_app_key"):
             obj.set_adzuna_app_key(self.cleaned_data["adzuna_app_key"])
+        if self.cleaned_data.get("telegram_bot_token"):
+            obj.set_telegram_bot_token(self.cleaned_data["telegram_bot_token"])
         if self.cleaned_data.get("email_password"):
             obj.set_email_password(self.cleaned_data["email_password"])
         if self.cleaned_data.get("clerk_secret"):
@@ -186,7 +194,7 @@ class SiteConfigAdmin(ModelAdmin):
             "Job board",
             {
                 "classes": ("tab",),
-                "fields": ("public_board_enabled", "public_details_indexable", "contact_email"),
+                "fields": ("public_board_enabled", "public_details_indexable", "public_profiles_enabled", "contact_email"),
                 "description": "The public job board (/openings/) shows openings from sources marked 'Show publicly' under Job sources, each with a short excerpt "
                 "and a credit link to the original. Remotive's terms forbid this, so it is off for Remotive.",
             },
@@ -270,7 +278,7 @@ class SiteConfigAdmin(ModelAdmin):
             "Job search keys, writing check & translation",
             {
                 "classes": ("tab",),
-                "fields": ("jooble_api_key", "adzuna_app_id", "adzuna_app_key", "usajobs_api_key", "usajobs_email", "languagetool_url", "libretranslate_url", "libretranslate_api_key"),
+                "fields": ("jooble_api_key", "adzuna_app_id", "adzuna_app_key", "usajobs_api_key", "usajobs_email", "languagetool_url", "libretranslate_url", "libretranslate_api_key", "telegram_bot_token"),
                 "description": "Optional, and free. These switch on job searches by country, asked with each person's own target roles; "
                 "without a key those sources are simply skipped. <b>Adzuna</b> (developer.adzuna.com: register, then copy the app id and key "
                 "from your dashboard) covers 19 countries: UK, US, Canada, Australia, New Zealand, India, Singapore, South Africa, Brazil, "
@@ -324,7 +332,7 @@ class UserProfileAdmin(ModelAdmin):
     fieldsets = (
         (None, {"fields": ("user",)}),
         ("What they want", {"fields": ("target_roles", "home_country", "employment_types", "seniority_levels", "industries", "languages", "notice_period", "salary_floor", "deal_breakers", "about", "scan_digest_enabled", "draft_ahead_enabled")}),
-        ("Emails", {"fields": ("email_followups", "email_interviews", "email_weekly")}),
+        ("Emails", {"fields": ("email_followups", "email_deadlines", "email_interviews", "email_weekly")}),
         ("CV", {"fields": ("profile_cv",)}),
         (
             "AI evaluation",
@@ -680,3 +688,27 @@ class PrepPlanAdmin(ModelAdmin):
     search_fields = ("title", "owner__username", "owner__email")
     readonly_fields = ("owner", "application", "gap_skills", "generator", "progress", "error", "created_at", "approved_at")
     exclude = ()
+
+
+@admin.register(PublicProfile)
+class PublicProfileAdmin(ModelAdmin):
+    """The site owner's view of the public candidate directory: find a page, hide one that was reported. Only `blocked` can be changed here."""
+
+    list_display = ("slug", "display_name", "owner", "published", "open_to_work", "blocked", "updated_at")
+    list_filter = ("published", "open_to_work", "blocked")
+    search_fields = ("slug", "display_name", "owner__username", "owner__email")
+    actions = ("hide_pages", "unhide_pages")
+
+    def get_readonly_fields(self, request, obj=None):
+        return [f.name for f in PublicProfile._meta.fields if f.name != "blocked"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description="Hide the selected pages from the public")
+    def hide_pages(self, request, queryset):
+        self.message_user(request, f"Hid {queryset.update(blocked=True)} page(s).")
+
+    @admin.action(description="Show the selected pages again")
+    def unhide_pages(self, request, queryset):
+        self.message_user(request, f"Showed {queryset.update(blocked=False)} page(s) again.")

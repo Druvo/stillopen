@@ -10,6 +10,7 @@ from django.db.models import Max
 from django.utils import timezone
 
 from tracker.models import Notification, UserProfile
+from tracker.services import chatalerts
 
 NOTIFICATION_CAP = 200
 TEXT_MAX = 300
@@ -57,6 +58,7 @@ def notify(owner, kind: str, title: str, text: str = "", link: str = "", key: st
         with transaction.atomic():
             made = Notification.objects.create(owner=owner, kind=kind, title=title.strip()[:120], text=text.strip()[:TEXT_MAX], link=_safe_link(link), dedupe_key=key)
         _trim(owner)
+        chatalerts.forward(owner, made.title, made.text)  # only for channels the person connected
         return made
     except IntegrityError:
         return None  # the same key raced in from another thread

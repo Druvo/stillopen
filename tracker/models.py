@@ -304,6 +304,7 @@ class SiteConfig(PersonalSettings):
         "sources: 19 countries including the UK, US, India, Singapore, South Africa and Brazil. The ADZUNA_APP_ID environment variable takes precedence.",
     )
     adzuna_app_key_encrypted = models.CharField(max_length=500, blank=True)
+    telegram_bot_token_encrypted = models.CharField(max_length=500, blank=True)
     usajobs_api_key = models.CharField(
         max_length=200, blank=True,
         help_text="Free key from developer.usajobs.gov/apirequest (instant, no phone number). Switches on the USAJobs "
@@ -394,6 +395,11 @@ class SiteConfig(PersonalSettings):
         default=True,
         help_text="Show the public job board (/openings/) and its live numbers on the landing page. Only openings from sources marked "
         "'show publicly' appear, and only ones seen in the last few days.",
+    )
+    public_profiles_enabled = models.BooleanField(
+        default=True,
+        help_text="Let people publish an opt-in profile page in the public candidate directory (/people/). Each person's page is off until they "
+        "turn it on themselves; switching this off hides every page and the directory at once.",
     )
     public_details_indexable = models.BooleanField(
         default=False,
@@ -513,6 +519,9 @@ class SiteConfig(PersonalSettings):
     def effective_jooble_key(self):
         return os.environ.get("JOOBLE_API_KEY", "").strip() or self.jooble_api_key.strip()
 
+    def set_telegram_bot_token(self, plain: str) -> None:
+        self.telegram_bot_token_encrypted = crypto.encrypt(plain.strip())
+
     def set_adzuna_app_key(self, plain: str) -> None:
         self.adzuna_app_key_encrypted = crypto.encrypt(plain.strip())
 
@@ -597,6 +606,10 @@ class UserProfile(PersonalSettings):
     email_followups = models.BooleanField(
         default=True, verbose_name="Email me when a follow-up is due",
         help_text="Only sent when the site owner has turned follow-up emails on, and only to a verified address.",
+    )
+    email_deadlines = models.BooleanField(
+        default=True, verbose_name="Email me when a deadline is close",
+        help_text="Only sent when the site owner has turned reminder emails on, and only to a verified address.",
     )
     email_interviews = models.BooleanField(
         default=True, verbose_name="Email me before an interview",
@@ -725,6 +738,60 @@ class SavedSearch(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.owner})"
+
+
+class PublicProfile(models.Model):
+    """A person's own page on the public candidate directory (/people/): no sign-in needed to read it.
+
+    Everything is the person's own choice and starts OFF: nothing is public until `published` is ticked, the address (email) and links
+    are only what they typed here -- never the account's email -- and a search engine is told to skip the page unless `indexable` is
+    ticked. `blocked` is the site owner's switch for abuse; the person cannot undo it."""
+
+    MODES = [("", "No preference"), ("remote", "Remote"), ("hybrid", "Hybrid"), ("onsite", "On-site"), ("relocate", "Open to relocating")]
+    LINK_HOSTS = {
+        "linkedin_url": ("linkedin.com",), "github_url": ("github.com",), "facebook_url": ("facebook.com", "fb.com"),
+        "instagram_url": ("instagram.com",), "website_url": (),
+    }
+
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="public_profile")
+    slug = models.SlugField(max_length=40, unique=True, help_text="The last part of your page's address (letters, numbers and dashes).")
+    published = models.BooleanField(default=False, help_text="Show this page to anyone with the link and in the directory. Off keeps it private.")
+    indexable = models.BooleanField(default=False, help_text="Let search engines such as Google list your page. Off by default.")
+    display_name = models.CharField(max_length=80, blank=True)
+    headline = models.CharField(max_length=120, blank=True, help_text="One line, e.g. Senior .NET engineer.")
+    summary = models.TextField(max_length=1500, blank=True, help_text="A few sentences about you.")
+    location = models.CharField(max_length=80, blank=True, help_text="A city or country; as general as you like.")
+    skills = models.TextField(blank=True, help_text="Up to 20 skills, one per line.")
+    years_experience = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MaxValueValidator(60)])
+    open_to_work = models.BooleanField(default=False, help_text="Show an \"Open to work\" badge on your card and page.")
+    open_to_roles = models.TextField(blank=True, help_text="Roles you are open to, one per line (up to 8).")
+    work_mode = models.CharField(max_length=10, choices=MODES, blank=True)
+    availability = models.CharField(max_length=60, blank=True, help_text="e.g. Available in 30 days.")
+    contact_email = models.EmailField(max_length=120, blank=True, help_text="Shown on your page for anyone to read. Leave blank to show none.")
+    website_url = models.URLField(max_length=200, blank=True)
+    linkedin_url = models.URLField(max_length=200, blank=True)
+    github_url = models.URLField(max_length=200, blank=True)
+    facebook_url = models.URLField(max_length=200, blank=True)
+    instagram_url = models.URLField(max_length=200, blank=True)
+    blocked = models.BooleanField(default=False, help_text="Hidden by the site owner (for example after a report). The person cannot change this.")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "id"]
+
+    def __str__(self):
+        return f"{self.display_name or self.slug} ({self.owner})"
+
+    @property
+    def visible(self) -> bool:
+        return self.published and not self.blocked and self.owner.is_active
+
+    def skill_list(self) -> list[str]:
+        return [l.strip() for l in self.skills.splitlines() if l.strip()][:20]
+
+    def role_list(self) -> list[str]:
+        return [l.strip() for l in self.open_to_roles.splitlines() if l.strip()][:8]
 
 
 class SearchArea(models.Model):
@@ -941,6 +1008,9 @@ class Application(models.Model):
         null=True, blank=True,
         help_text="The follow_up_date a reminder email was last sent for. Lets the daily digest send once per due "
         "date instead of re-notifying every day it stays overdue; a snooze or a new follow-up date clears it.",
+    )
+    deadline_emailed_for = models.DateField(
+        null=True, blank=True, editable=False, help_text="The deadline a reminder email was last sent for, so each is mentioned once.",
     )
     jd_at_apply = models.TextField(blank=True, help_text="The job description as it was when the application was sent (postings disappear).")
     ai_evaluated_at = models.DateTimeField(null=True, blank=True)
@@ -1475,6 +1545,10 @@ class JobSource(models.Model):
         ("ashby", "Ashby"),
         ("smartrecruiters", "SmartRecruiters"),
         ("recruitee", "Recruitee"),
+        ("teamtailor", "Teamtailor"),
+        ("personio", "Personio"),
+        ("rippling", "Rippling"),
+        ("workday", "Workday"),
         ("careerpage", "Company careers page"),
         ("remoteok", "RemoteOK"),
         ("weworkremotely", "We Work Remotely"),
@@ -1522,7 +1596,7 @@ class JobSource(models.Model):
     )
 
     # What a person may add for themselves: single-company boards only. Aggregators stay admin-managed.
-    OWN_CONNECTORS = ["greenhouse", "lever", "ashby", "smartrecruiters", "recruitee", "careerpage"]
+    OWN_CONNECTORS = ["greenhouse", "lever", "ashby", "smartrecruiters", "recruitee", "teamtailor", "personio", "rippling", "workday", "careerpage"]
 
     class Meta:
         ordering = ["name"]
@@ -1764,6 +1838,18 @@ class CoverLetterRevision(models.Model):
 
     class Meta:
         ordering = ["-id"]
+
+
+class ChatAlert(models.Model):
+    """Where one person wants their notices copied (services/chatalerts.py). The Discord address is a secret, kept encrypted."""
+
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="chat_alert")
+    discord_webhook_encrypted = models.TextField(blank=True, editable=False)
+    telegram_chat_id = models.CharField(max_length=32, blank=True, editable=False)
+    telegram_code = models.CharField(max_length=40, blank=True, editable=False)
+
+    def __str__(self):
+        return f"Chat alerts for {self.owner}"
 
 
 class Notification(models.Model):

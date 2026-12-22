@@ -11,6 +11,7 @@ const ProfilePage = lazy(() => import("./profile").then((m) => ({ default: m.Pro
 const UsagePage = lazy(() => import("./usage").then((m) => ({ default: m.UsagePage })));
 const SourcesPage = lazy(() => import("./sources").then((m) => ({ default: m.SourcesPage })));
 const SavedSearchesPage = lazy(() => import("./saved-searches").then((m) => ({ default: m.SavedSearchesPage })));
+const PublicProfilePage = lazy(() => import("./public-profile").then((m) => ({ default: m.PublicProfilePage })));
 const WelcomePage = lazy(() => import("./welcome").then((m) => ({ default: m.WelcomePage })));
 
 /** The screens of this area, matched against the path inside the app (no /app prefix). Add a screen = add a line here. */
@@ -22,5 +23,6 @@ export const ROUTES: Route[] = [
   { pattern: /^\/profile\/assistant$/, render: () => <AssistantPage /> },
   { pattern: /^\/sources$/, render: () => <SourcesPage /> },
   { pattern: /^\/saved-searches$/, render: () => <SavedSearchesPage /> },
+  { pattern: /^\/public-profile$/, render: () => <PublicProfilePage /> },
   { pattern: /^\/welcome$/, render: () => <WelcomePage /> },
 ];

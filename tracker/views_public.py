@@ -23,9 +23,9 @@ from django.views.decorators.cache import cache_page
 from django.views.decorators.http import require_GET
 from django.views.decorators.vary import vary_on_cookie
 
-from .models import Posting, SiteConfig
+from .models import Posting, PublicProfile, SiteConfig
 from . import landing_content
-from .services import countries as countries_all, geo, public
+from .services import countries as countries_all, geo, people, public
 
 
 def public_cache(view):
@@ -255,6 +255,10 @@ def sitemap(request):
             "tool_sample_questions", "api_reference",
         )
     ]
+    if config.public_profiles_enabled:
+        urls.append((request.build_absolute_uri(reverse("people")), None))
+        for profile in people.visible().filter(indexable=True).order_by("-updated_at")[:SITEMAP_LIMIT]:
+            urls.append((request.build_absolute_uri(reverse("person_detail", args=[profile.slug])), profile.updated_at.date().isoformat()))
     if config.public_board_enabled:
         urls.append((request.build_absolute_uri(reverse("openings")), None))
         if config.public_details_indexable:
@@ -307,3 +311,39 @@ def android_apk(request):
     response = FileResponse(open(apk, "rb"), content_type="application/vnd.android.package-archive", as_attachment=True, filename="stillopen.apk")
     response["X-Content-Type-Options"] = "nosniff"
     return response
+
+
+# --- the candidate directory (opt-in public profiles) --------------------------------------------------------------------------------------
+# Not cached: a person who takes their page down must disappear at once, not after the cache runs out.
+
+@require_GET
+def people_list(request):
+    """Cards for everyone who chose to publish a profile, newest and open-to-work first. No sign-in."""
+    config = SiteConfig.load()
+    if not config.public_profiles_enabled:
+        raise Http404()
+    rows, filters = people.search(request.GET)
+    page = Paginator(rows, people.PAGE_SIZE).get_page(request.GET.get("page"))
+    query = request.GET.copy()
+    query.pop("page", None)
+    return render(request, "tracker/people.html", {
+        "config": config, "page": page, "cards": [people.card(p) for p in page.object_list], "filters": filters,
+        "modes": [m for m in PublicProfile.MODES if m[0]],
+        "query": query.urlencode(),
+    })
+
+
+@require_GET
+def person_detail(request, slug):
+    config = SiteConfig.load()
+    if not config.public_profiles_enabled:
+        raise Http404()
+    profile = people.visible().filter(slug=slug).first()
+    if profile is None:
+        raise Http404()
+    return render(request, "tracker/person.html", {
+        "config": config, "p": profile, "card": people.card(profile), "contacts": people.contacts(profile),
+        "skills": profile.skill_list(), "roles": profile.role_list(),
+        "mode_label": dict(profile.MODES).get(profile.work_mode, ""),
+        "noindex": not profile.indexable,
+    })

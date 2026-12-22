@@ -202,6 +202,7 @@ class NextStep(TestCase):
 class Wording(TestCase):
     def test_landing_page_speaks_to_the_person_not_the_server_owner(self):
         page = self.client.get(reverse("landing")).content.decode()
+        page = re.sub(r'<span class="so-accent">(.*?)</span>', r"\1", page)  # headings colour a few words
         self.assertIn("Your first ten minutes", page)
         self.assertIn("Free software you can read, run and keep", page)
         self.assertIn("Apache-2.0", page)
