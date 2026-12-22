@@ -143,7 +143,7 @@ def fetch_cerulean(token: str, roles: list[str] | None = None) -> list[dict]:
             out.append({
                 "title": title, "url": url, "company": company or "Company not stated",
                 "location": ", ".join(dict.fromkeys(place for place in places if place)),
-                "description": job.get("description") or job.get("summary") or "",
+                "description": blurb(job.get("description") or job.get("summary") or ""),
                 "posted": (job.get("datePosted") or "")[:10], "salary": job.get("pay") or "",
             })
     return out

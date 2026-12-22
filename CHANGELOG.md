@@ -8,6 +8,7 @@ image. Details, version rules and rollback: [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
+- Luxury industry jobs: your searches now also ask Cerulean (a job board for the luxury industry, worldwide) for your target roles, up to three roles and 48 openings each. Each result credits Cerulean and links to the original listing, and like other searches by role these openings stay off the public job board. The site owner can pause the source in the admin.
 - App sign-in through the website's own page: a "Sign in with Google, GitHub or Facebook" button in the Android app opens the site's sign-in page in the phone's browser (so every method the site offers works, including Clerk), then hands back a one-time code that is traded for a normal token together with a secret only the app holds (`/auth/mobile/start`, `finish`, `exchange`). The app never sees a provider password or token.
 - The "Get the Android app" page is now a full public page for the app (what you get, screenshots, install steps, questions) and is linked from the top menu and footer.
 

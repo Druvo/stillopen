@@ -156,6 +156,15 @@ class CeruleanSearch(TestCase):
                                  "salary": self.job["pay"], "posted": "2026-10-01"}])
 
     @mock.patch("tracker.services.openboards.safe_get")
+    def test_the_description_is_plain_text_and_bounded_like_every_other_connector(self, get):
+        long_text = "word " * 1000
+        get.return_value = reply({"results": [{**self.job, "description": f"<p>Repair <b>watches</b> &amp; clocks</p><script>x()</script>{long_text}"}]})
+        [row] = openboards.fetch_cerulean("all", ["watchmaker"])
+        self.assertNotIn("<", row["description"])
+        self.assertTrue(row["description"].startswith("Repair watches & clocks"))
+        self.assertLessEqual(len(row["description"]), 2000)
+
+    @mock.patch("tracker.services.openboards.safe_get")
     def test_missing_optional_fields_do_not_turn_cerulean_into_the_employer(self, get):
         get.return_value = reply({"results": [{"title": "Watchmaker", "url": self.url, "brand": {"name": ""}}]})
         [row] = openboards.fetch_cerulean("all", ["watchmaker"])
