@@ -1,6 +1,6 @@
 """The Hacker News "Who is hiring?" connector: realistic fake Algolia answers, hostile comment text, the apply address, the shared
 Posting dedupe and the rules (site-wide, off by default, never public). No real network."""
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from unittest import mock
 
 from django.contrib.auth import get_user_model
@@ -19,6 +19,13 @@ PW = "correct-horse-battery-staple"
 
 def now_i(days_ago=0):
     return int((timezone.now() - timedelta(days=days_ago)).timestamp())
+
+
+def mid_last_month_days_ago():
+    """Days back to the 15th of the previous calendar month: always inside the window the connector reads, on any day of the year."""
+    now = timezone.now()
+    first_prev = (now.replace(day=1, hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)).replace(day=1)
+    return (now - (first_prev + timedelta(days=14))).total_seconds() / 86400
 
 
 def comment(cid, text, days_ago=1):
@@ -46,7 +53,7 @@ def threads_payload():
     return {"hits": [
         {"objectID": "5001", "title": "Ask HN: Who is hiring? (This month)", "created_at_i": now_i(2)},
         {"objectID": "5002", "title": "Ask HN: Who wants to be hired? (This month)", "created_at_i": now_i(2)},
-        {"objectID": "4001", "title": "Ask HN: Who is hiring? (Last month)", "created_at_i": now_i(33)},
+        {"objectID": "4001", "title": "Ask HN: Who is hiring? (Last month)", "created_at_i": now_i(mid_last_month_days_ago())},
         {"objectID": "3001", "title": "Ask HN: Who is hiring? (Old)", "created_at_i": now_i(400)},
     ]}
 
@@ -60,7 +67,7 @@ def item_payload(story_id):
             {"id": 18, "text": None, "created_at_i": now_i(1), "children": []},  # deleted comment
         ]
     else:
-        children = [comment(21, "Lastmonth Inc | Platform Engineer | Remote<p>Email hr@lastmonth.example</p>", days_ago=30)]
+        children = [comment(21, "Lastmonth Inc | Platform Engineer | Remote<p>Email hr@lastmonth.example</p>", days_ago=mid_last_month_days_ago())]
     return {"id": int(story_id), "children": children}
 
 
@@ -125,6 +132,19 @@ class Fetching(TestCase):
         self.assertNotIn("3001", requested)  # an old thread is never read
         self.assertNotIn("5002", requested)  # "Who wants to be hired?" is not a job thread
         self.assertTrue(all(p["url"].startswith("https://news.ycombinator.com/item?id=") for p in out))
+
+    def test_last_months_thread_is_found_on_any_day_of_the_calendar(self):
+        # The fixtures once dated "last month" as 33 and 30 days back, which fell outside the previous calendar month on
+        # the 1st of a month (and on 1-2 March), so CI failed on exactly the days Dependabot opens its pull requests.
+        days = [(2026, 1, 1), (2026, 2, 28), (2026, 3, 1), (2026, 3, 2), (2026, 3, 31), (2026, 5, 1), (2026, 7, 31), (2026, 12, 1), (2027, 1, 1)]
+        for y, m, d in days:
+            for hour in (0, 3, 23):
+                fake_now = datetime(y, m, d, hour, 41, tzinfo=UTC)
+                with self.subTest(day=f"{y}-{m:02d}-{d:02d} {hour:02d}:41"), mock.patch("django.utils.timezone.now", return_value=fake_now), \
+                        mock.patch("tracker.services.scan.safe_get", side_effect=fake_get):
+                    urls = [p["url"] for p in scan.fetch_hnhiring("all")]
+                    self.assertIn("https://news.ycombinator.com/item?id=11", urls)
+                    self.assertIn("https://news.ycombinator.com/item?id=21", urls)
 
     @mock.patch("tracker.services.scan.HN_MAX_POSTINGS", 2)
     @mock.patch("tracker.services.scan.safe_get", side_effect=fake_get)
