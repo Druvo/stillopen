@@ -9,7 +9,7 @@ from ninja.errors import HttpError
 
 from ..models import MailMessage
 from ..services import apply as apply_service
-from ..services import gcal, gmail, googleconnect, googledraft
+from ..services import emailimport, gcal, gmail, gmailalerts, googleconnect, googledraft
 from ..services.googleconnect import GoogleError
 from .common import owned_job, throttle
 
@@ -17,6 +17,7 @@ router = Router()
 SEND_PER_HOUR = 30
 CHECK_PER_HOUR = 120
 DRAFT_PER_HOUR = 30
+ALERTS_PER_HOUR = 20
 
 
 def _fail(exc: Exception) -> HttpError:
@@ -169,3 +170,38 @@ def times(request, job_id: int):
     except GoogleError as exc:
         raise _fail(exc)
     return {"text": gcal.suggestion_text(request.user, slots), "count": len(slots)}
+
+
+class AlertsIn(Schema):
+    selected: list[str]
+
+
+@router.post("/google/job-alerts/preview", summary="The jobs in the person's recent LinkedIn alert emails, read from their own Gmail. Adds nothing")
+def alerts_preview(request):
+    throttle(request, "gmail_alerts", ALERTS_PER_HOUR)
+    try:
+        found = gmailalerts.fetch(request.user)
+    except GoogleError as exc:
+        raise _fail(exc)
+    out = emailimport.check(request.user, found)
+    refs = {row["index"]: row["ref"] for row in found["rows"]}
+    for row in out["rows"]:
+        row["ref"] = refs[row["index"]]
+    out["emails"] = found["emails"]
+    return out
+
+
+@router.post("/google/job-alerts/import", summary="Add the ticked jobs (by `ref`) from the person's LinkedIn alert emails as Saved jobs")
+def alerts_import(request, payload: AlertsIn):
+    throttle(request, "gmail_alerts", ALERTS_PER_HOUR)
+    wanted = set(payload.selected)
+    if not wanted:
+        raise HttpError(400, "Tick at least one job to add.")
+    try:
+        found = gmailalerts.fetch(request.user)
+    except GoogleError as exc:
+        raise _fail(exc)
+    chosen = [row["index"] for row in found["rows"] if row["ref"] in wanted]
+    if not chosen:
+        raise HttpError(400, "Those jobs are no longer in your alert emails. Look again, then tick the jobs you want.")
+    return emailimport.add(request.user, found, chosen, note=gmailalerts.NOTE)

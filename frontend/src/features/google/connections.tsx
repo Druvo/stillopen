@@ -69,6 +69,7 @@ export function ConnectionsPage() {
                   <li>Send an application from your own Gmail, but only when you press Send on a message you have seen in full.</li>
                   <li>Show the replies in that one conversation next to the job, and help you draft an answer you edit yourself.</li>
                   <li>Look at when you are free, to suggest three interview times you can paste into a reply.</li>
+                  <li>Read your recent LinkedIn job-alert emails and list the jobs in them, only when you press the button on Add job. You choose which to add.</li>
                   <li>Keep your Google Calendar in step with your interviews, if you switch that on below.</li>
                 </ul>
               </div>
@@ -76,8 +77,8 @@ export function ConnectionsPage() {
                 <h3 className="font-semibold">What it never does</h3>
                 <ul className="ml-5 list-disc text-sm">
                   <li>It never sends anything by itself, on a schedule, or for an AI assistant.</li>
-                  <li>It never reads the rest of your mail, only the conversation of a job you applied to from here.</li>
-                  <li>It never keeps whole emails: only who wrote, when, and a short snippet.</li>
+                  <li>It never reads your mail by itself or in the background. It reads a job's own conversation, and LinkedIn's job-alert emails only when you press the button for them.</li>
+                  <li>It never keeps whole emails: only who wrote, when, and a short snippet. From a job alert it keeps only the jobs you tick.</li>
                   <li>It never touches calendar events it did not create.</li>
                 </ul>
               </div>

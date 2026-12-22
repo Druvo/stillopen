@@ -7,7 +7,8 @@ import { errorText } from "@/lib/api";
 import { navigate } from "@/lib/router";
 import { notify } from "@/lib/toast";
 import { jobsApi, type EmailDone, type EmailPreview } from "./api";
-import { doneMessage, initiallyOff, previewHeadline, rowNotes, ticked } from "./importlogic";
+import { EmailRowsTable } from "./email-rows";
+import { doneMessage, initiallyOff, previewHeadline, ticked } from "./importlogic";
 
 const MAX_BYTES = 500 * 1024;
 
@@ -132,58 +133,7 @@ export function EmailImportCard() {
               {p}
             </p>
           ))}
-          {preview.rows.length > 0 && (
-            <div className="mt-2 max-h-96 overflow-auto rounded-lg border border-border">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">Jobs found in the email</caption>
-                <thead className="sticky top-0 bg-surface-2">
-                  <tr>
-                    <th scope="col" className="px-2 py-1.5">
-                      Add
-                    </th>
-                    <th scope="col" className="px-2 py-1.5">
-                      Job
-                    </th>
-                    <th scope="col" className="px-2 py-1.5">
-                      Notes
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {preview.rows.map((r) => (
-                    <tr key={r.index} data-testid="email-row">
-                      <td className="px-2 py-1.5 align-top">
-                        <input
-                          type="checkbox"
-                          aria-label={`Add ${r.title}`}
-                          checked={!off.has(r.index)}
-                          onChange={(e) =>
-                            setOff((o) => {
-                              const next = new Set(o);
-                              if (e.target.checked) next.delete(r.index);
-                              else next.add(r.index);
-                              return next;
-                            })
-                          }
-                        />
-                      </td>
-                      <td className="px-2 py-1.5">
-                        <strong>{r.title}</strong>
-                        <div className="text-muted">{[r.company, r.location, r.salary].filter(Boolean).join(" · ") || "Company not found"}</div>
-                      </td>
-                      <td className="px-2 py-1.5 text-muted">
-                        {rowNotes(r).map((note) => (
-                          <p key={note} className={r.duplicate && note.startsWith("You already") ? "font-medium text-warn" : undefined}>
-                            {note}
-                          </p>
-                        ))}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {preview.rows.length > 0 && <EmailRowsTable rows={preview.rows} off={off} setOff={setOff} caption="Jobs found in the email" />}
           <div className="mt-3 flex flex-wrap gap-2">
             {preview.rows.length > 0 && (
               <Button onClick={add} disabled={busy || chosen === 0}>

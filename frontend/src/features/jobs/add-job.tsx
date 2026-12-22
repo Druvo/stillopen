@@ -9,6 +9,7 @@ import { errorText } from "@/lib/api";
 import { Link, navigate } from "@/lib/router";
 import { notify } from "@/lib/toast";
 import { jobsApi, type Duplicate } from "./api";
+import { GmailAlertsCard } from "@/features/google/job-alerts";
 import { EmailImportCard } from "./emailimport";
 import { ImportCard } from "./import-card";
 import { blockedNote } from "./importlogic";
@@ -183,6 +184,7 @@ export function AddJob() {
         </form>
       </Card>
 
+      <GmailAlertsCard />
       <EmailImportCard />
       <LinkedinImportCard />
       <ImportCard />

@@ -1,4 +1,5 @@
 import { request } from "@/lib/api";
+import type { EmailDone, EmailPreview, EmailRow } from "@/features/jobs/api";
 
 export type GoogleStatus = {
   available: boolean;
@@ -14,6 +15,8 @@ export type MailList = { connected: boolean; linked: boolean; messages: MailItem
 export type MailCheck = { new: number; cached: boolean; messages: MailItem[]; linked?: boolean };
 export type MessageInput = { to: string; subject: string; body: string; cv: number | null; cover: number | null };
 export type Preview = { to: string; subject: string; body: string; from: string; digest: string; attachments: { name: string; bytes: number }[] };
+export type AlertRow = EmailRow & { ref: string };
+export type AlertPreview = Omit<EmailPreview, "rows"> & { rows: AlertRow[]; emails: number };
 export type CalendarSync = { changed: number; checked: number; cached: boolean; note: string };
 
 export const googleApi = {
@@ -29,5 +32,7 @@ export const googleApi = {
   check: (job: number, contact_email: string, force: boolean) => request<MailCheck>("POST", `/jobs/${job}/google/check`, { contact_email, force }),
   draft: (job: number, message_id: number, with_times: boolean) =>
     request<{ draft: string; flags: { kind: string; text: string }[]; times: string }>("POST", `/jobs/${job}/google/draft`, { message_id, with_times }),
+  alertsPreview: () => request<AlertPreview>("POST", "/google/job-alerts/preview"),
+  alertsImport: (selected: string[]) => request<EmailDone>("POST", "/google/job-alerts/import", { selected }),
   times: (job: number) => request<{ text: string; count: number }>("POST", `/jobs/${job}/google/times`),
 };

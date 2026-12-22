@@ -497,8 +497,9 @@ def check(owner, found: dict) -> dict:
     return {"preview": True, "found": len(rows), "will_add": will_add, "rows": rows, "problems": found["problems"]}
 
 
-def add(owner, found: dict, selected: list[int] | None) -> dict:
-    """Add the chosen rows (all of them when `selected` is None) as Saved jobs. Duplicates are skipped and counted; the job limit stops the import."""
+def add(owner, found: dict, selected: list[int] | None, note: str = NOTE) -> dict:
+    """Add the chosen rows (all of them when `selected` is None) as Saved jobs. Duplicates are skipped and counted; the job limit stops the import.
+    `note` is the history line saved with each job (where it came from)."""
     by_index = {r["index"]: r for r in found["rows"]}
     chosen = [by_index[i] for i in (selected if selected is not None else sorted(by_index)) if i in by_index]
     chosen = list({r["index"]: r for r in chosen}.values())
@@ -529,7 +530,7 @@ def add(owner, found: dict, selected: list[int] | None) -> dict:
             if detected:
                 app.details_source = "detected"
             app.save()
-            Event.objects.create(application=app, kind="note", text=NOTE)
+            Event.objects.create(application=app, kind="note", text=note)
             added += 1
     return {"preview": False, "added": added, "skipped_count": len(skipped), "skipped": skipped[:50], "stopped": stopped, "found": len(found["rows"]), "problems": found["problems"]}
 

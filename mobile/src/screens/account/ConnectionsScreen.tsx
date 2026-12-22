@@ -59,8 +59,8 @@ export default function ConnectionsScreen() {
               <Muted>• Keep your Google Calendar in step with your interviews, if you switch that on below.</Muted>
               <Text style={{ fontWeight: "700", marginTop: 10 }}>What it never does</Text>
               <Muted>• It never sends anything by itself, on a schedule, or for an AI assistant.</Muted>
-              <Muted>• It never reads the rest of your mail, only the conversation of a job you applied to from here.</Muted>
-              <Muted>• It never keeps whole emails: only who wrote, when, and a short snippet.</Muted>
+              <Muted>• It never reads your mail by itself or in the background. It reads a job's own conversation, and (on the website) LinkedIn's job-alert emails only when you press the button for them.</Muted>
+              <Muted>• It never keeps whole emails: only who wrote, when, and a short snippet. From a job alert it keeps only the jobs you tick.</Muted>
               <Muted>• It never touches calendar events it did not create.</Muted>
 
               <View style={{ marginTop: 14 }}>
