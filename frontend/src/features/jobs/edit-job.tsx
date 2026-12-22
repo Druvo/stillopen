@@ -5,9 +5,10 @@ import { useEffect, useState } from "react";
 import { useMe } from "@/features/dashboard/api";
 import { FormError, SelectField, TextAreaField, TextField, useSubmit } from "@/components/form";
 import { CreditLink } from "@/components/credit";
-import { Button, buttonClass, Card, ErrorBox, Loading, Notice, PageHeader } from "@/components/ui";
+import { Button, Card, ErrorBox, Loading, Notice, PageHeader } from "@/components/ui";
 import { errorText } from "@/lib/api";
 import { Link } from "@/lib/router";
+import { BackLink } from "@/components/back-link";
 import { cn } from "@/lib/utils";
 import { PostingSummaryPanel } from "@/features/assist/summary";
 import { api } from "@/lib/api";
@@ -112,9 +113,7 @@ export function EditJob({ id }: { id: number }) {
         title={data.company}
         subtitle={data.role}
         actions={
-          <Link to="/" className={buttonClass("ghost")}>
-            ← Dashboard
-          </Link>
+          <BackLink to="/">Dashboard</BackLink>
         }
       />
       <p className="mb-4 text-sm text-muted">Correct anything about this job. Where it is and what kind of role it is decides whether it fits what you are looking for.</p>

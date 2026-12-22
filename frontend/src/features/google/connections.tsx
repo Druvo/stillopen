@@ -2,10 +2,10 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { Badge, Button, buttonClass, Card, ErrorBox, Loading, Notice, PageHeader } from "@/components/ui";
+import { Badge, Button, Card, ErrorBox, Loading, Notice, PageHeader } from "@/components/ui";
 import { CheckField } from "@/components/form";
 import { errorText } from "@/lib/api";
-import { Link } from "@/lib/router";
+import { BackLink } from "@/components/back-link";
 import { notify } from "@/lib/toast";
 import { googleApi } from "./api";
 
@@ -41,9 +41,7 @@ export function ConnectionsPage() {
         title="Connections"
         subtitle="Optional. Connect your own Google account so StillOpen can help with the email and calendar side of a job search."
         actions={
-          <Link to="/profile" className={buttonClass("ghost")}>
-            ← Profile
-          </Link>
+          <BackLink to="/profile">Profile</BackLink>
         }
       />
       <Card className="mb-4">

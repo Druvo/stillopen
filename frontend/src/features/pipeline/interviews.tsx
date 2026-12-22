@@ -3,9 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Badge, Button, buttonClass, Card, ErrorBox, Loading, Notice, PageHeader } from "@/components/ui";
+import { ActionMenu } from "@/components/menu";
 import { FormError, SelectField, TextAreaField, TextField, useSubmit } from "@/components/form";
 import { errorText } from "@/lib/api";
-import { Link } from "@/lib/router";
 import { notify } from "@/lib/toast";
 import { pipelineApi, type Interview, type InterviewList, type InterviewValues } from "./api";
 import { InterviewPrepSection } from "@/features/assist/interview-prep";
@@ -85,7 +85,7 @@ function InterviewForm({ data, item, defaultJob, onDone, onSuggest }: { data: In
   );
 }
 
-function Row({ item, data, onEdit, upcoming = false }: { item: Interview; data: InterviewList; onEdit: () => void; upcoming?: boolean }) {
+export function Row({ item, data, onEdit, upcoming = false }: { item: Interview; data: InterviewList; onEdit: () => void; upcoming?: boolean }) {
   const client = useQueryClient();
   const refresh = () => client.invalidateQueries({ queryKey: KEY });
   const outcome = useMutation({ mutationFn: (o: string) => pipelineApi.interviewOutcome(item.id, o), onSuccess: refresh });
@@ -128,33 +128,31 @@ function Row({ item, data, onEdit, upcoming = false }: { item: Interview; data: 
             ))}
           </select>
         </label>
-        {upcoming && item.outcome === "pending" && (
-          <a href={`/interviews/${item.id}/calendar.ics`} className={buttonClass("outline", true)} download>
-            Add to calendar
-          </a>
-        )}
-        <Link to={`/jobs/${item.job.id}/process`} className={buttonClass("outline", true)}>
-          Hiring process
-        </Link>
-        <Button variant="outline" small onClick={onEdit}>
-          Edit
-        </Button>
         <Button variant="outline" small aria-expanded={help === "practise"} onClick={() => setHelp(help === "practise" ? "" : "practise")}>
           Practise for this interview
         </Button>
         <Button variant="outline" small aria-expanded={help === "thanks"} onClick={() => setHelp(help === "thanks" ? "" : "thanks")}>
           Draft a thank-you
         </Button>
-        <Button
-          variant="danger"
-          small
-          disabled={remove.isPending}
-          onClick={() => {
-            if (window.confirm("Delete this interview?")) remove.mutate();
-          }}
-        >
-          Delete
-        </Button>
+        <ActionMenu
+          label="More actions for this interview"
+          text="More"
+          variant="chevron"
+          busy={remove.isPending}
+          items={[
+            ...(upcoming && item.outcome === "pending" ? [{ key: "calendar", label: "Add to calendar", href: `/interviews/${item.id}/calendar.ics` }] : []),
+            { key: "process", label: "Hiring process", to: `/jobs/${item.job.id}/process` },
+            { key: "edit", label: "Edit", onSelect: onEdit },
+            {
+              key: "delete",
+              label: "Delete",
+              disabled: remove.isPending,
+              onSelect: () => {
+                if (window.confirm("Delete this interview?")) remove.mutate();
+              },
+            },
+          ]}
+        />
       </div>
       {error && <p role="alert" className="mt-2 text-sm text-bad">{errorText(error)}</p>}
       {help === "practise" && <InterviewPrepSection jobId={item.job.id} />}

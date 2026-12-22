@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Card, Notice, PageHeader, Progress } from "@/components/ui";
 import { CheckField, FormError, TextAreaField, TextField, useSubmit } from "@/components/form";
 import { Link, navigate } from "@/lib/router";
+import { BackLink } from "@/components/back-link";
 import { notify } from "@/lib/toast";
 import { cvApi } from "./api";
 import { ImportPanel } from "./import";
@@ -100,7 +101,7 @@ export function CvBuilder() {
 
   return (
     <>
-      <PageHeader title="Build your CV" subtitle={<Link to="/cv" className="link-target text-brand underline">Back to your CVs</Link>} />
+      <PageHeader title="Build your CV" subtitle={<BackLink to="/cv">Back to your CVs</BackLink>} />
       <p className="mb-3 text-sm text-muted">
         A few short questions, about five minutes. We turn your answers into a clean one-column CV that applicant tracking systems can read. We only use what you type: nothing is added for you.
         Your answers stay in this tab until you finish.

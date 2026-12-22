@@ -1,5 +1,7 @@
 # StillOpen: gap analysis & roadmap to a complete candidate-facing product
 
+> **Start here (2026-12-22).** Almost everything in the tiers below has been built; this file is a history, not a to-do list. What is actually still open is listed in the last section, "What is open, 2026-12-22". Features that exist are described in `CLAUDE.md` and `CHANGELOG.md`.
+
 Written 2026-10-23, superseding the 2026-10-22 version (that draft predates the scan/repost/liveness
 features, which are now built — see `CLAUDE.md` and the feature inventory below). Verified against the
 current tree; file:line cited where useful. Market comparison covers Teal, Huntr, Simplify.jobs, Jobscan,
@@ -443,3 +445,15 @@ already works automatically the moment it's added as a `JobSource` row — no ne
 ## Update, 2026-10-29: launch kit shipped
 
 Built on this branch: the new README (screenshots and GIF generated from demo data by `pnpm readme:images`), a project site in `site/` with a Pages workflow, a release workflow plus `scripts/release_notes.py` and `docs/RELEASING.md`, one-line update scripts, a sponsor-button placeholder and issue-template links. Still the owner's to do on GitHub (not code): set the repository description, website and topics, switch on Discussions and Pages (Source: GitHub Actions), add a Sponsors profile and uncomment `.github/FUNDING.yml`, add a 1280x640 social image, and push the first tag (`docs/launch/topics.md`, `docs/RELEASING.md`). Also open: a live demo site (none is run for this repository, so the README does not link one), and a 20-second GIF recorded as real video (the current one is a five-frame slideshow of the real screens).
+
+## What is open, 2026-12-22
+
+The real list, checked against the code at 0.2.0. Nothing here is a tier from above; those are done.
+
+**Mobile app (`mobile/`)** covers the daily-use core only. Not built on the phone yet (the backend routes all exist, so this is screen work): cover letters, documents, interviews, offers and the pipeline, prep plans, saved searches, the notifications list, profile editing, insights, and push notifications (the server sends none). Text size and density are saved but not applied. It has been run only in an Android emulator; nothing is tested on iOS or a real phone. See `mobile/README.md`.
+
+**Not yet checked on a real device:** app sign-in through the website (`stillopen://auth` return), and the download page's APK has not been rebuilt with that button.
+
+**Not store-published:** the browser extension in `browser-extension/`.
+
+**Waiting on upstream:** Python 3.15 for the Docker image (Dependabot proposes it while 3.15 is still a pre-release; wait for a stable release and for CI to test on it).

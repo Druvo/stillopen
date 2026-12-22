@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Badge, Card, ErrorBox, Loading, PageHeader } from "@/components/ui";
 import { Bar, Chart } from "@/features/stats/charts";
 import { errorText, request } from "@/lib/api";
-import { Link } from "@/lib/router";
+import { BackLink } from "@/components/back-link";
 
 export type AiUsage = {
   month: string;
@@ -41,7 +41,7 @@ export function UsagePage() {
   const max = Math.max(1, ...u.purposes.map((p) => p.calls));
   return (
     <>
-      <PageHeader title="AI usage" subtitle={`This month (${u.month}). Only numbers are kept here, never what you asked or what came back.`} actions={<Link to="/profile/ai" className="link-target text-brand underline">Back to AI settings</Link>} />
+      <PageHeader title="AI usage" subtitle={`This month (${u.month}). Only numbers are kept here, never what you asked or what came back.`} actions={<BackLink to="/profile/ai">Back to AI settings</BackLink>} />
       {u.calls === 0 && u.recent.length === 0 ? (
         <Card>
           <p className="text-theme-sm">No AI calls yet. When you check a fit, tailor a CV or ask for changes with your own AI, each call shows here. The free keyword match never does.</p>

@@ -9,6 +9,7 @@ import { coverApi, cvApi } from "@/features/cv/api";
 import { letterSaid, tailoredSaid, type Said } from "@/features/cv/messages";
 import { errorText } from "@/lib/api";
 import { Link, navigate } from "@/lib/router";
+import { BackLink } from "@/components/back-link";
 import { notify } from "@/lib/toast";
 import { ApplicationAnswers } from "@/features/assist/answers";
 import { InterviewPrepSection } from "@/features/assist/interview-prep";
@@ -220,9 +221,7 @@ export function ApplyAssistant({ id }: { id: number }) {
         title={`Apply: ${data.job.company}`}
         subtitle={data.job.role}
         actions={
-          <Link to="/" className={buttonClass("ghost")}>
-            ← Dashboard
-          </Link>
+          <BackLink to="/">Dashboard</BackLink>
         }
       />
       <p className="mb-4 text-sm text-muted">StillOpen does not apply for you. Check the list, choose the CV, apply on the employer&apos;s site, then record it here so you always know what you sent.</p>

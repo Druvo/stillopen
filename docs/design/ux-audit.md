@@ -20,8 +20,8 @@ Status: fixed = changed in this branch; kept = looked at and left on purpose; op
 | Dashboard | `/stats` is fetched with the dashboard though a card shows only when a goal is set or tiles use it | Kept: the stat tiles read it, and it is one small answer | kept |
 | Lists with checkboxes (question bank, notifications) | Boxes are 24 px | Kept: 24 px meets WCAG 2.5.8, the whole label is the target, and phones get 44 px rows | kept |
 | Inline text links (profile strength, postings) | 16-18 px high | Kept: links inside a sentence are exempt; standalone links use `link-target` (44 px on phones) | kept |
-| Back links | "All versions", "Back to v3", an arrow "Dashboard" on Apply: three styles for one idea | Not unified: each is a real link and the sidebar and `g` shortcuts give a way back from every screen | open |
-| Interviews, 375 | Card actions wrap into three rows of small buttons | Buttons are already 44 px high on phones; a menu would be tidier | open |
+| Back links | "All versions", "Back to v3", an arrow "Dashboard" on Apply: three styles for one idea | One `BackLink` component (`components/back-link.tsx`: arrow and a short label) is now used on every screen that leads back | fixed |
+| Interviews, 375 | Card actions wrap into three rows of small buttons | Practise and Draft a thank-you stay as buttons; Add to calendar, Hiring process, Edit and Delete moved under a "More" menu (`interviews.test.tsx`) | fixed |
 | Dark mode | Low-contrast text | None found by eye or by `a11y.spec.ts` (axe contrast, both themes) | kept |
 | Focus rings | Missing or invisible | A global `:focus-visible` outline exists; the palette input has none of its own because the dialog frames it. A keyboard walk of the dashboard, apply and a CV (`polish.spec.ts`) found a ring on every control except the date field on Apply, where Chrome reports `:focus` false while the field is active (`:focus-within` did not help); not judged by the test | kept / open |
 | Motion | Animations ignoring the OS setting | `globals.css` has one `prefers-reduced-motion` rule that cancels every animation and transition | kept |

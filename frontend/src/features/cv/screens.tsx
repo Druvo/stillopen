@@ -7,6 +7,7 @@ import { Badge, Button, buttonClass, Card, ErrorBox, Loading, Notice, PageHeader
 import { FormError, TextAreaField, TextField, useSubmit } from "@/components/form";
 import { errorText } from "@/lib/api";
 import { Link, navigate } from "@/lib/router";
+import { BackLink } from "@/components/back-link";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/features/dashboard/api";
@@ -290,7 +291,7 @@ export function CvDetail({ id }: { id: number }) {
   const master = v.kind === "master";
   return (
     <>
-      <PageHeader title={<>{v.label || "CV"} <Badge>v{v.id}</Badge></>} subtitle={<Link to="/cv" className="link-target text-brand underline">All versions</Link>} />
+      <PageHeader title={<>{v.label || "CV"} <Badge>v{v.id}</Badge></>} subtitle={<BackLink to="/cv">All versions</BackLink>} />
       {previewing && <PreviewDialog source={{ kind: "saved", id }} template={template} onTemplate={setTemplate} onClose={() => setPreviewing(false)} />}
       <p className="mb-3 text-sm text-muted">
         {v.kind_label} · {v.source_label}
@@ -456,7 +457,7 @@ export function CvDiff({ id }: { id: number }) {
   const data = query.data;
   return (
     <>
-      <PageHeader title="Compare" subtitle={<Link to={`/cv/${id}`} className="link-target text-brand underline">Back to v{id}</Link>} />
+      <PageHeader title="Compare" subtitle={<BackLink to={`/cv/${id}`}>Back to v{id}</BackLink>} />
       {!data.other ? (
         <Notice>There is nothing to compare this version with yet. Pick another version below, or save an edit first.</Notice>
       ) : (
@@ -526,7 +527,7 @@ export function CoverDetail({ id }: { id: number }) {
     <>
       <PageHeader
         title={`Cover letter for ${letter.job.company}`}
-        subtitle={<Link to={`/jobs/${letter.job.id}/apply`} className="link-target text-brand underline">Back to applying for {letter.job.role}</Link>}
+        subtitle={<BackLink to={`/jobs/${letter.job.id}/apply`}>Back to applying for {letter.job.role}</BackLink>}
       />
       <p className="mb-3 text-sm text-muted">
         {letter.source_label}

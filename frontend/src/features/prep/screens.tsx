@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Badge, Button, buttonClass, Card, ErrorBox, Loading, Notice, PageHeader, Progress, SourceLinks } from "@/components/ui";
 import { errorText } from "@/lib/api";
 import { Link, navigate } from "@/lib/router";
+import { BackLink } from "@/components/back-link";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { prepApi, type Lesson, type Plan, type Question } from "./api";
@@ -413,7 +414,7 @@ export function PrepToday({ id }: { id: number }) {
           </Button>
         )}
       </form>
-      <p className="mt-4 text-sm"><Link to={`/prep/${id}`} className="underline">← Back to the plan</Link></p>
+      <p className="mt-4 text-sm"><BackLink to={`/prep/${id}`}>Back to the plan</BackLink></p>
     </>
   );
 }
