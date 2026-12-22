@@ -121,3 +121,20 @@ jobs:
           DJANGO_SECRET_KEY: ci-only-not-a-secret
           DATABASE_URL: postgres://stillopen:ci-only@127.0.0.1:5432/stillopen
         run: python manage.py test --noinput
+
+  mobile:
+    # The phone app (mobile/): its dependencies install from the lockfile and its types check.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit

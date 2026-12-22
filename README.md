@@ -185,6 +185,8 @@ The dashboard lists **every** job you have, best match first, with nothing hidde
 
 A new install already knows where to look: it ships with about 100 job sources (8 remote-job feeds such as Remotive, RemoteOK, We Work Remotely, Himalayas, Jobicy, Working Nomads, Arbeitnow and The Muse, plus the public hiring boards of ~90 well-known companies on Greenhouse, Lever, Ashby, SmartRecruiters and Recruitee). All of them are open, documented, key-free endpoints. They are added by the migration, or by `python manage.py seed_sources` on an existing install, and the admin can pause or remove any.
 
+**Public profiles.** Anyone with an account can publish an opt-in profile page with an "Open to work" badge at `/people/`. It shows only what they type into it, and the site owner can switch the directory off or hide a page.
+
 StillOpen also searches [Cerulean](https://ceruleanjobs.com/about/developers/#the-search-api) for luxury industry roles worldwide. It requests up to 48 openings for each of the first three target roles. Results credit Cerulean and link to the listing there. Like other searches by role, these openings stay off the public job board.
 
 Candidates do nothing. When someone opens their dashboard and their last search is older than `auto_scan_hours` (Site configuration > Dashboard, default 12; 0 turns it off), a search starts in the background and the jobs appear. No cron, no button, no AI key. What a search does:

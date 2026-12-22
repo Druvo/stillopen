@@ -10,7 +10,7 @@ searches about 115 company career pages and open job boards for them (no AI need
 offers, and (new) writes a short study plan for the skills a job needs. A public job board and landing page show what is open. An MCP server lets Claude Code or
 any AI assistant work with a person's own account.
 
-- Stack: Django 5.2, SQLite by default or PostgreSQL, allauth, django-unfold (admin), Tabler (candidate UI, vendored), WhiteNoise, gunicorn, Docker.
+- Stack: Django 6.1 (Python 3.12+), SQLite by default or PostgreSQL, allauth, django-unfold (admin), Tabler (candidate UI, vendored), WhiteNoise, gunicorn, Docker.
 - Repo: `github.com/Druvo/stillopen` (public). Default branch `main`. Production: `https://stillopen.rnd.place`.
 
 ## 2. Run it and test it
@@ -94,7 +94,7 @@ All merged unless said otherwise.
 
 - Backups and schedules (#14) was merged on 2026-10-25 and the production server now runs it (a verified backup was written and the nightly job is installed).
 - #4 to #9, #11, #12: Dependabot bumps. #4 to #7, #9 and #11 are green; the gunicorn, whitenoise and Docker-related ones are not exercised by tests (the suite does not run gunicorn), so
-  try them in a staging container first. #12 (Django 6.1) is a major jump; skip until planned.
+  try them in a staging container first. Django 6.1 has since been merged (#41).
 
 ## 7. Production (the one running instance)
 
