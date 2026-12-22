@@ -9,7 +9,9 @@
 # Stage 1: build the signed-in app (a static export). Node is only here; the final image has none.
 FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend
 WORKDIR /frontend
-RUN corepack enable
+# pnpm is installed directly: Node 25+ images no longer ship corepack. Keep in step with "packageManager" in frontend/package.json.
+ARG PNPM_VERSION=11.18.0
+RUN npm install -g pnpm@${PNPM_VERSION}
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY frontend/ ./

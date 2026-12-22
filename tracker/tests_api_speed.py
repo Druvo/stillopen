@@ -121,7 +121,10 @@ class HowAnswersTravel(TestCase):
         self.assertNotEqual(changed["ETag"], tag)
 
     def test_only_get_answers_are_tagged(self):
-        r = self.client.post(f"{BASE}/liveness", content_type="application/json")
+        # Starting a check launches a background thread; here only the answer's headers matter, and a thread left running into the next
+        # test is what printed "database table is locked: tracker_livenessrun" in CI.
+        with mock.patch("tracker.services.liveness._worker"):
+            r = self.client.post(f"{BASE}/liveness", content_type="application/json")
         self.assertNotIn("ETag", r)
 
     def test_another_persons_tag_never_matches(self):
