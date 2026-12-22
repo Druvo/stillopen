@@ -7,6 +7,7 @@ import { Badge, Button, Card, ErrorBox, Loading, PageHeader } from "@/components
 import { FormError, TextAreaField, TextField, useSubmit } from "@/components/form";
 import { errorText } from "@/lib/api";
 import { Link } from "@/lib/router";
+import { BackLink } from "@/components/back-link";
 import { notify } from "@/lib/toast";
 import { companyPath, depthApi, type CompanyPage } from "./depth-api";
 
@@ -24,9 +25,9 @@ export function Companies() {
         <ul className="grid gap-3 sm:grid-cols-2">
           {rows.map((c) => (
             <li key={c.key}>
-              <Card>
+              <Card className="relative hover:bg-surface-2">
                 <h2 className="font-semibold">
-                  <Link to={companyPath(c.name)} className="underline">
+                  <Link to={companyPath(c.name)} className="underline after:absolute after:inset-0 after:content-['']">
                     {c.name}
                   </Link>{" "}
                   {c.watched && <Badge tone="brand">Watching</Badge>}
@@ -97,11 +98,7 @@ export function CompanyDetail({ name }: { name: string }) {
     <>
       <PageHeader
         title={page.name}
-        subtitle={
-          <Link to="/companies" className="underline">
-            All companies
-          </Link>
-        }
+        subtitle={<BackLink to="/companies">All companies</BackLink>}
         actions={
           <Button variant={page.watched ? "primary" : "outline"} aria-pressed={page.watched} disabled={watch.isPending} onClick={() => watch.mutate(!page.watched)}>
             <Star className="mr-1 inline size-4" aria-hidden /> {page.watched ? "Watching" : "Watch"}

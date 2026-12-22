@@ -128,11 +128,11 @@ export function Row({ item, data, onEdit, upcoming = false }: { item: Interview;
             ))}
           </select>
         </label>
-        <Button variant="outline" small aria-expanded={help === "practise"} onClick={() => setHelp(help === "practise" ? "" : "practise")}>
-          Practise for this interview
+        <Button variant="outline" small aria-label="Practise for this interview" aria-expanded={help === "practise"} onClick={() => setHelp(help === "practise" ? "" : "practise")}>
+          Practise
         </Button>
-        <Button variant="outline" small aria-expanded={help === "thanks"} onClick={() => setHelp(help === "thanks" ? "" : "thanks")}>
-          Draft a thank-you
+        <Button variant="outline" small aria-label="Draft a thank-you" aria-expanded={help === "thanks"} onClick={() => setHelp(help === "thanks" ? "" : "thanks")}>
+          Thank-you
         </Button>
         <ActionMenu
           label="More actions for this interview"

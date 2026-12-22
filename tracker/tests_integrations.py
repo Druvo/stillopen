@@ -1,4 +1,5 @@
 """Email sending and social sign-in set up from the admin: used at once, secrets encrypted and never shown, the environment wins."""
+import os
 from unittest import mock
 
 from allauth.socialaccount.models import SocialApp
@@ -17,6 +18,11 @@ User = get_user_model()
 
 class EmailFromAdmin(TestCase):
     def setUp(self):
+        # A developer's own .env may set DEFAULT_FROM_EMAIL, which the app deliberately prefers over the admin's address.
+        patcher = mock.patch.dict(os.environ)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        os.environ.pop("DEFAULT_FROM_EMAIL", None)
         self.config = SiteConfig.load()
 
     def fill(self, **extra):

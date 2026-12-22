@@ -22,6 +22,11 @@ Status: fixed = changed in this branch; kept = looked at and left on purpose; op
 | Inline text links (profile strength, postings) | 16-18 px high | Kept: links inside a sentence are exempt; standalone links use `link-target` (44 px on phones) | kept |
 | Back links | "All versions", "Back to v3", an arrow "Dashboard" on Apply: three styles for one idea | One `BackLink` component (`components/back-link.tsx`: arrow and a short label) is now used on every screen that leads back | fixed |
 | Interviews, 375 | Card actions wrap into three rows of small buttons | Practise and Draft a thank-you stay as buttons; Add to calendar, Hiring process, Edit and Delete moved under a "More" menu (`interviews.test.tsx`) | fixed |
+| Header at 360 px | The logo was clipped to "StillOper": 12 px gaps between five items left it 68 px | Gaps are 6 px below `sm` (logo 72 px, not clipped). Still tight at 320 px | fixed |
+| Companies list | A full-width card, but only the small name text was a link | The whole card is the link target (`after:absolute after:inset-0`) | fixed |
+| Company page | Its own hand-written "All companies" link, a fourth back-link style | Uses `BackLink` | fixed |
+| Interviews, 360 | Still three rows after the menu: "Practise for this interview" pushed More down | Visible labels are "Practise" and "Thank-you" (full wording kept as the accessible name); one row | fixed |
+| All screens at 375 | Sideways overflow, unlabelled fields, unnamed buttons, missing headings, skipped levels | Swept 19 screens with a script (demo person): none found | kept |
 | Dark mode | Low-contrast text | None found by eye or by `a11y.spec.ts` (axe contrast, both themes) | kept |
 | Focus rings | Missing or invisible | A global `:focus-visible` outline exists; the palette input has none of its own because the dialog frames it. A keyboard walk of the dashboard, apply and a CV (`polish.spec.ts`) found a ring on every control except the date field on Apply, where Chrome reports `:focus` false while the field is active (`:focus-within` did not help); not judged by the test | kept / open |
 | Motion | Animations ignoring the OS setting | `globals.css` has one `prefers-reduced-motion` rule that cancels every animation and transition | kept |

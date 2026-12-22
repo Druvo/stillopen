@@ -412,7 +412,7 @@ export function AppShell() {
       {drawer && <div className="fixed inset-0 z-40 bg-gray-900/50 xl:hidden" onClick={() => closeDrawer()} aria-hidden />}
 
       <div className={cn("min-w-0 flex-1 transition-all duration-300 ease-in-out", expanded ? "xl:ml-72.5" : "xl:ml-22.5")}>
-        <header inert={drawer} className="sticky top-0 z-40 flex h-16 w-full items-center gap-3 border-b border-gray-200 bg-white px-3 sm:px-4 xl:px-6 dark:border-gray-800 dark:bg-gray-900">
+        <header inert={drawer} className="sticky top-0 z-40 flex h-16 w-full items-center gap-1.5 sm:gap-3 border-b border-gray-200 bg-white px-3 sm:px-4 xl:px-6 dark:border-gray-800 dark:bg-gray-900">
           <button
             ref={toggle}
             type="button"
