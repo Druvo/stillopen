@@ -63,8 +63,13 @@ class RealChangelog(SimpleTestCase):
     def test_the_first_release_is_dated_and_publishable(self):
         text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertLess(text.index("## [Unreleased]"), text.index("## 0.1.0 - 2026-12-16"))
-        notes = release_notes.extract(text, (ROOT / "VERSION").read_text().strip())
+        notes = release_notes.extract(text, "v0.1.0")
         self.assertIn("### The first version", notes)
+
+    def test_the_current_version_is_publishable(self):
+        text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        version = (ROOT / "VERSION").read_text().strip()
+        self.assertTrue(release_notes.extract(text, f"v{version}").strip())
 
     def test_command_line_prints_a_version_or_exits_with_the_error(self):
         script = str(ROOT / "scripts" / "release_notes.py")
