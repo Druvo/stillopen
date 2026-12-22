@@ -7,7 +7,7 @@
 # uploads and the generated secret key. Set DATABASE_URL to use PostgreSQL instead.
 
 # Stage 1: build the signed-in app (a static export). Node is only here; the final image has none.
-FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend
+FROM --platform=$BUILDPLATFORM node:26-alpine AS frontend
 WORKDIR /frontend
 # pnpm is installed directly: Node 25+ images no longer ship corepack. Keep in step with "packageManager" in frontend/package.json.
 ARG PNPM_VERSION=11.18.0
