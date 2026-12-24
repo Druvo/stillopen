@@ -4,11 +4,14 @@ import json
 from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
-from tracker.models import ApiToken, Event, Interview, SiteConfig
-from tracker.services import calendarfeed
+from allauth.account.models import EmailAddress
+
+from tracker.models import ApiToken, Event, Interview, Notification, SiteConfig
+from tracker.services import calendarfeed, pipeline
 from tracker.tests_apply import job, person
 from tracker.tests_mcp_http import call, text_of
 from tracker.tests_tz import set_zone
@@ -99,3 +102,15 @@ class McpEndpoint(TestCase):
         # 22:00 on the 25th in New York, already the 26th in UTC
         Event.objects.create(application=app, kind="note", text="Called them", happened_at=INSTANT + dt.timedelta(hours=6))
         self.assertIn("2026-10-25 ", self.tool(user, "get_application", app_id=app.pk)["timeline"][0])
+
+
+@override_settings(TIME_ZONE="Asia/Dhaka")
+class ReminderEmail(TestCase):
+    def test_it_gives_the_time_on_the_persons_own_clock(self):
+        for zone, user in people():
+            with self.subTest(zone=zone):
+                EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
+                item = Interview.objects.create(owner=user, application=job(user), scheduled_at=AT_1430[zone])
+                self.assertTrue(pipeline.send_interview_reminders(user, [item]))
+                self.assertIn("Tue 03 Nov, 14:30", mail.outbox[-1].body)
+                self.assertIn("at 14:30", Notification.objects.get(owner=user).text)
