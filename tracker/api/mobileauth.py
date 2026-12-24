@@ -22,6 +22,7 @@ from ninja.security import HttpBearer
 
 from ..models import ApiToken
 from ..services import assistant as tokens
+from ..services import tz
 from ..services.throttle import throttled_ip
 
 MOBILE_TOKEN_NAME = "Mobile app"
@@ -48,6 +49,7 @@ def bearer_or_login_required(view):
             if record is None:
                 return HttpResponse("A valid token is required.", status=401)
             request.user = record.owner
+            timezone.activate(tz.zone_for(record.owner))  # PersonTimezoneMiddleware runs before a token is read
             return view(request, *args, **kwargs)
         return login_required(view)(request, *args, **kwargs)
 
@@ -65,6 +67,7 @@ class BearerAuth(HttpBearer):
             ApiToken.objects.filter(pk=record.pk).update(last_used_at=timezone.now())
         request.api_token = record
         request.user = record.owner  # every route reads request.user directly, same as the session-auth path
+        timezone.activate(tz.zone_for(record.owner))  # PersonTimezoneMiddleware runs before a token is read
         return record.owner
 
 
