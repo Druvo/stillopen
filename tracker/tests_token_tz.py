@@ -2,12 +2,16 @@
 import datetime as dt
 from unittest import mock
 
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
 from tracker.models import ApiToken, Interview
+from tracker.services import calendarfeed
 from tracker.tests_apply import job, person
 from tracker.tests_tz import set_zone
+
+User = get_user_model()
 
 # 2026-10-25 20:00 UTC: already the 26th in the site's zone (Dhaka) and in Auckland, still the 25th in New York.
 INSTANT = dt.datetime(2026, 10, 25, 20, 0, tzinfo=dt.timezone.utc)
@@ -21,8 +25,8 @@ AT_1430 = {
 
 def people():
     """(zone name, user) for every zone above."""
-    for n, zone in enumerate(AT_1430):
-        user = person(f"p{n}")
+    for zone in AT_1430:
+        user = person(f"p{User.objects.count()}")
         yield zone, set_zone(user, zone) if zone else user
 
 
@@ -49,3 +53,22 @@ class BearerApi(TestCase):
         with mock.patch("django.utils.timezone.now", return_value=INSTANT):
             r = self.client.get("/jobs/export.csv", HTTP_AUTHORIZATION=f"Bearer {raw}")
         self.assertIn("2026-10-25", r["Content-Disposition"])
+
+
+@override_settings(TIME_ZONE="Asia/Dhaka")
+class CalendarFeedLink(TestCase):
+    def test_follow_ups_and_deadlines_start_from_the_persons_today(self):
+        # at INSTANT New York is a day behind the site; five hours earlier Auckland is a day ahead of it
+        for now, today in (
+            (INSTANT, {"America/New_York": 25, "Pacific/Auckland": 26, "": 26}),
+            (INSTANT - dt.timedelta(hours=5), {"America/New_York": 25, "Pacific/Auckland": 26, "": 25}),
+        ):
+            for zone, user in people():
+                with self.subTest(zone=zone, now=now):
+                    day = dt.date(2026, 10, today[zone])
+                    job(user, company="Today", follow_up_date=day, deadline=day)
+                    job(user, company="Yesterday", follow_up_date=day - dt.timedelta(days=1), deadline=day - dt.timedelta(days=1))
+                    text = calendarfeed.build(user, now)
+                    self.assertIn("Follow up: Today", text)
+                    self.assertIn("Apply by: Today", text)
+                    self.assertNotIn("Yesterday", text)

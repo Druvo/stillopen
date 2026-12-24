@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from tracker.models import Application, CalendarFeed, Interview
 
-from . import ics
+from . import ics, tz
 
 MAX_EVENTS = 200  # per kind; a calendar app does not need more than this
 
@@ -33,7 +33,7 @@ def _title(app: Application) -> str:
 def build(user, now=None) -> str:
     """The iCalendar text for `user`'s own rows only."""
     now = now or timezone.now()
-    today = timezone.localdate(now)
+    today = now.astimezone(tz.zone_for(user)).date()  # no session here, so no active per-person zone
     events: list[list[str]] = []
     interviews = (
         Interview.objects.filter(owner=user, scheduled_at__gte=now - timedelta(hours=2)).exclude(outcome__in=("cancelled", "rejected"))
