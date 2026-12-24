@@ -1,14 +1,16 @@
 """A request signed in with a token runs on the person's own clock, the same as one signed in with a session."""
 import datetime as dt
+import json
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
-from tracker.models import ApiToken, Interview
+from tracker.models import ApiToken, Event, Interview, SiteConfig
 from tracker.services import calendarfeed
 from tracker.tests_apply import job, person
+from tracker.tests_mcp_http import call, text_of
 from tracker.tests_tz import set_zone
 
 User = get_user_model()
@@ -72,3 +74,28 @@ class CalendarFeedLink(TestCase):
                     self.assertIn("Follow up: Today", text)
                     self.assertIn("Apply by: Today", text)
                     self.assertNotIn("Yesterday", text)
+
+
+@override_settings(TIME_ZONE="Asia/Dhaka")
+class McpEndpoint(TestCase):
+    def setUp(self):
+        cache.clear()
+        SiteConfig.objects.filter(pk=SiteConfig.load().pk).update(mcp_remote_enabled=True)
+
+    def tool(self, user, name, **arguments):
+        return json.loads(text_of(call(self.client, ApiToken.issue(user, "ai", can_write=True)[1], name, arguments)))
+
+    def test_an_interview_time_means_the_persons_own_clock(self):
+        for zone, user in people():
+            with self.subTest(zone=zone):
+                row = self.tool(user, "add_interview", app_id=job(user).pk, when="2026-11-03T14:30")
+                self.assertEqual(Interview.objects.get(owner=user).scheduled_at, AT_1430[zone])
+                self.assertTrue(row["when"].startswith("2026-11-03T14:30"), row["when"])
+                self.assertIn("03 Nov 2026 14:30", Event.objects.get(application__owner=user).text)
+
+    def test_the_timeline_is_dated_on_the_persons_day(self):
+        user = set_zone(person(), "America/New_York")
+        app = job(user)
+        # 22:00 on the 25th in New York, already the 26th in UTC
+        Event.objects.create(application=app, kind="note", text="Called them", happened_at=INSTANT + dt.timedelta(hours=6))
+        self.assertIn("2026-10-25 ", self.tool(user, "get_application", app_id=app.pk)["timeline"][0])
