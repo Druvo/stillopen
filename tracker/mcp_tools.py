@@ -8,6 +8,8 @@ Every tool acts for exactly one user (set_user), and only ever sees that user's 
 import contextlib
 import contextvars
 
+from django.core.exceptions import ValidationError
+from django.forms.utils import from_current_timezone
 from django.utils import timezone
 
 from .models import Application, Bucket, CVVersion, Event, KnowledgeSource, SiteConfig, Status, UserProfile
@@ -412,7 +414,13 @@ def _when(text: str):
         value = datetime.fromisoformat((text or "").strip())
     except ValueError:
         raise ValueError('when must be an ISO date and time such as "2026-11-03T14:30" (the person\'s own time zone).') from None
-    return timezone.make_aware(value) if timezone.is_naive(value) else value
+    if not timezone.is_naive(value):
+        return value
+    try:
+        return from_current_timezone(value)  # the same refusal as the web form, for clock-change nights
+    except ValidationError:
+        raise ValueError(f"{value:%Y-%m-%d %H:%M} is skipped or happens twice when the clocks change. Ask the person and give an offset, "
+                         'such as "2026-11-01T01:30-04:00".') from None
 
 
 def _interview(interview_id: int):

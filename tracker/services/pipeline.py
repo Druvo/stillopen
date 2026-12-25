@@ -330,13 +330,15 @@ def weekly_digest_text(counts: dict, since, until) -> str:
 def send_weekly_digest(owner, today=None) -> bool:
     """One email per person per week, Monday to Sunday. Nothing is sent when nothing happened and nothing is due
     (avoids a weekly "0, 0, 0" email), or when the person has no verified address, or one was already sent for
-    this week (checked by the caller via `UserProfile.weekly_digest_sent_through`)."""
+    this week (checked by the caller via `UserProfile.weekly_digest_sent_through`). The week is the person's own."""
     from allauth.account.models import EmailAddress
 
-    today = today or timezone.localdate()
+    zone = tz.zone_for(owner)
+    today = today or timezone.now().astimezone(zone).date()
     since = today - timedelta(days=today.weekday())  # this week's Monday
     until = since + timedelta(days=6)
-    counts = weekly_counts(owner, since, until)
+    with timezone.override(zone):  # sent from cron: the __date filters must cut days on the person's clock
+        counts = weekly_counts(owner, since, until)
     if not any(counts.values()):
         return False
     if not EmailAddress.objects.filter(user=owner, email=owner.email, verified=True).exists():

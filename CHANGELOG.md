@@ -8,6 +8,7 @@ image. Details, version rules and rollback: [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
+- Fixed: the weekly digest counts your week in your own time zone, and an AI assistant can no longer save an interview at a clock time that is skipped or happens twice when the clocks change.
 - Fixed: if your time zone is not the site's, the phone app, the AI assistant connection, the private calendar link and interview reminder emails now use yours. They used the site's, so an interview added from the phone app or by an assistant could be saved at the wrong time, and the calendar link could leave out today's follow-ups. Times already saved that way are not changed; check any upcoming interview you added from either.
 - Fixed: a public profile the site owner had hidden could be brought back by deleting it and saving a new one.
 - Fixed: the app's front end did not build because of two apostrophes on the Connections page.

@@ -1,9 +1,10 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
-from django.utils import timezone
 
 from tracker.models import SiteConfig, UserProfile
-from tracker.services import pipeline, who
+from tracker.services import pipeline, tz, who
 
 
 class Command(BaseCommand):
@@ -26,11 +27,12 @@ class Command(BaseCommand):
                 people = people.filter(pk=who.resolve_user(opts["user"]).pk)
             except who.WhoError as exc:
                 raise CommandError(str(exc)) from exc
-        today = timezone.localdate()
-        monday = today - timezone.timedelta(days=today.weekday())
         sent = skipped_already = 0
         for owner in people:
-            if owner.profile.weekly_digest_sent_through == monday:
+            today = tz.today_for(owner)
+            monday = today - timedelta(days=today.weekday())
+            done = owner.profile.weekly_digest_sent_through
+            if done and done >= monday:  # ">=": a change of time zone must not send a week twice
                 skipped_already += 1
                 continue
             if pipeline.send_weekly_digest(owner, today):
