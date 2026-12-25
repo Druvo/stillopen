@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 from unittest import mock
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -114,3 +115,32 @@ class ReminderEmail(TestCase):
                 self.assertTrue(pipeline.send_interview_reminders(user, [item]))
                 self.assertIn("Tue 03 Nov, 14:30", mail.outbox[-1].body)
                 self.assertIn("at 14:30", Notification.objects.get(owner=user).text)
+
+
+@override_settings(TIME_ZONE="Asia/Dhaka")
+class WeeklyDigest(TestCase):
+    def test_the_week_is_the_persons_own(self):
+        user = set_zone(person(), "America/New_York")
+        EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
+        # Monday 26 Oct 02:00 in Dhaka, still Sunday the 25th in New York; the interview is on New York's Sunday evening
+        now = dt.datetime(2026, 10, 25, 20, 0, tzinfo=dt.timezone.utc)
+        Interview.objects.create(owner=user, application=job(user), scheduled_at=now + dt.timedelta(hours=7))
+        with mock.patch("django.utils.timezone.now", return_value=now):
+            self.assertTrue(pipeline.send_weekly_digest(user))
+        self.assertIn("19 Oct - 25 Oct", mail.outbox[-1].body)
+        self.assertIn("1 interview", mail.outbox[-1].body)
+
+
+@override_settings(TIME_ZONE="Asia/Dhaka")
+class McpClockChange(TestCase):
+    def test_a_skipped_or_repeated_time_is_refused(self):
+        from django.utils import timezone
+
+        from tracker import mcp_tools
+
+        # New York 2026: 8 March 02:30 does not exist, 1 November 01:30 happens twice
+        with timezone.override(ZoneInfo("America/New_York")):
+            for text in ("2026-03-08T02:30", "2026-11-01T01:30"):
+                with self.subTest(text=text), self.assertRaises(ValueError):
+                    mcp_tools._when(text)
+            self.assertEqual(mcp_tools._when("2026-11-01T01:30-04:00").utcoffset(), dt.timedelta(hours=-4))
