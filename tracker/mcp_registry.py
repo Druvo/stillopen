@@ -7,11 +7,13 @@ thread that would leave a connection open behind it.
 import functools
 
 from asgiref.sync import sync_to_async
+from django.utils import timezone
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from tracker import mcp_tools as t
+from tracker.services import tz
 
 INSTRUCTIONS = """StillOpen tracks one person's job search: roles, match %, summaries, deadlines, whether postings are still open, and documents.
 
@@ -26,8 +28,14 @@ Rules:
 
 
 def _friendly(fn):
-    """Turn expected ValueErrors into ToolErrors so the model sees the reason and can correct itself."""
-    sync_fn = sync_to_async(fn, thread_sensitive=True)
+    """Run a tool in the person's own time zone, and turn expected ValueErrors into ToolErrors so the model sees the reason."""
+
+    @functools.wraps(fn)
+    def in_their_zone(*args, **kwargs):
+        with timezone.override(tz.zone_for(t._owner())):
+            return fn(*args, **kwargs)
+
+    sync_fn = sync_to_async(in_their_zone, thread_sensitive=True)
 
     @functools.wraps(fn)
     async def wrapper(*args, **kwargs):

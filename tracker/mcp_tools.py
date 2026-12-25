@@ -145,7 +145,7 @@ def get_application(app_id: int) -> dict:
             "strengths": [i.text for i in app.insights.all() if i.kind == "strength"],
             "gaps": [i.text for i in app.insights.all() if i.kind == "gap"],
             "documents": [{"kind": d.kind.name, "title": d.title, "in_paperless": bool(d.paperless_id)} for d in app.documents.all()],
-            "timeline": [f"{e.happened_at:%Y-%m-%d} {e.get_kind_display()}: {e.text}" for e in app.events.all()[:10]],
+            "timeline": [f"{timezone.localtime(e.happened_at):%Y-%m-%d} {e.get_kind_display()}: {e.text}" for e in app.events.all()[:10]],
             "location": app.location_text, "country": app.country, "arrangement": app.arrangement,
             "sponsorship": app.sponsorship, "relocation": app.relocation, "employment_type": app.employment_type,
             "seniority": app.seniority, "details_source": app.details_source,

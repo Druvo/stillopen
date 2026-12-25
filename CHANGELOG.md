@@ -8,6 +8,7 @@ image. Details, version rules and rollback: [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
+- Fixed: if your time zone is not the site's, the phone app, the AI assistant connection, the private calendar link and interview reminder emails now use yours. They used the site's, so an interview added from the phone app or by an assistant could be saved at the wrong time, and the calendar link could leave out today's follow-ups. Times already saved that way are not changed; check any upcoming interview you added from either.
 - Fixed: a public profile the site owner had hidden could be brought back by deleting it and saving a new one.
 - Fixed: the app's front end did not build because of two apostrophes on the Connections page.
 - The starting privacy text now covers public profiles, the Google, Discord and Telegram connections and the country searches. It replaces the old starting text only where you never edited it.

@@ -47,15 +47,16 @@ def send_interview_reminders(owner, items) -> bool:
         return False
     if not EmailAddress.objects.filter(user=owner, email=owner.email, verified=True).exists():
         return False
-    send_mail(
-        subject=f"StillOpen: {len(items)} interview{'s' if len(items) != 1 else ''} in the next day",
-        message=reminder_text(items),
-        from_email=integrations.from_email(),
-        recipient_list=[owner.email],
-        fail_silently=False,
-    )
-    Interview.objects.filter(pk__in=[i.pk for i in items]).update(reminded_at=timezone.now())
-    notifications.interview_reminders_sent(owner, items)
+    with timezone.override(tz.zone_for(owner)):  # sent from cron: the times in it are the person's
+        send_mail(
+            subject=f"StillOpen: {len(items)} interview{'s' if len(items) != 1 else ''} in the next day",
+            message=reminder_text(items),
+            from_email=integrations.from_email(),
+            recipient_list=[owner.email],
+            fail_silently=False,
+        )
+        Interview.objects.filter(pk__in=[i.pk for i in items]).update(reminded_at=timezone.now())
+        notifications.interview_reminders_sent(owner, items)
     return True
 
 
