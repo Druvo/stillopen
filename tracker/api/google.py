@@ -9,7 +9,7 @@ from ninja.errors import HttpError
 
 from ..models import MailMessage
 from ..services import apply as apply_service
-from ..services import emailimport, gcal, gmail, gmailalerts, googleconnect, googledraft
+from ..services import emailimport, gcal, gmail, gmailalerts, googleconnect, googledraft, replyhints
 from ..services.googleconnect import GoogleError
 from .common import owned_job, throttle
 
@@ -124,6 +124,7 @@ def messages(request, job_id: int):
     return {
         "connected": connection is not None, "linked": bool(app.gmail_thread_id),
         "messages": gmail.messages_for(app), "checked_at": app.gmail_checked_at.isoformat() if app.gmail_checked_at else None,
+        "suggest_status": replyhints.suggest_for_replies(app),
     }
 
 
@@ -137,7 +138,8 @@ def check(request, job_id: int, payload: CheckIn):
     app = owned_job(request, job_id)
     throttle(request, "google_check", CHECK_PER_HOUR)
     try:
-        return gmail.check_replies(request.user, app, payload.contact_email, force=payload.force)
+        result = gmail.check_replies(request.user, app, payload.contact_email, force=payload.force)
+        return {**result, "suggest_status": replyhints.suggest_for_replies(app)}
     except GoogleError as exc:
         raise _fail(exc)
 

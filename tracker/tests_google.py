@@ -427,6 +427,17 @@ class Replies(Base):
         search = next(c for c in self.fake.calls if c[1].endswith("/threads"))
         self.assertIn("hr@acme.example", search[2]["params"]["q"])
 
+    def test_a_plain_reply_offers_a_status_and_moves_nothing(self):
+        self.fake.thread["messages"][1]["snippet"] = "We would like to invite you to an interview next week."
+        before = self.app.status.name
+        r = self.post(f"/jobs/{self.app.pk}/google/check", {}).json()
+        self.assertEqual(r["suggest_status"]["name"], "Interview")
+        self.assertEqual(self.client.get(f"{BASE}/jobs/{self.app.pk}/google/messages").json()["suggest_status"]["name"], "Interview")
+        self.app.refresh_from_db()
+        self.assertEqual(self.app.status.name, before)
+        SiteConfig.objects.filter(pk=SiteConfig.load().pk).update(reply_suggestions_enabled=False)
+        self.assertIsNone(self.client.get(f"{BASE}/jobs/{self.app.pk}/google/messages").json()["suggest_status"])
+
     def test_messages_of_another_person_are_not_visible(self):
         self.post(f"/jobs/{self.app.pk}/google/check", {})
         bob = Client()

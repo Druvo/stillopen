@@ -207,6 +207,11 @@ class SiteConfig(PersonalSettings):
         default=True,
         help_text="Show applications whose posting is confirmed expired under the closed tab (unless already applied).",
     )
+    reply_suggestions_enabled = models.BooleanField(
+        default=True,
+        help_text="When a saved employer reply plainly reads like a rejection, an interview invitation or an offer, offer to move the job "
+        "to that status. It only offers; the person decides.",
+    )
     followup_emails_enabled = models.BooleanField(
         default=False,
         help_text="Send a daily digest email when someone has a follow-up due. Needs email set up (Site configuration > Email) -- "

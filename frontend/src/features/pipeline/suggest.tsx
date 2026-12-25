@@ -14,7 +14,7 @@ export type Suggestion = { jobId: number; status: NonNullable<Saved["suggest_sta
  * "Move this job to Interview?" after an interview or an offer was saved for a job that is still earlier in the process.
  * One tap does it; nothing is ever moved without that tap.
  */
-export function SuggestMove({ suggestion, onDone }: { suggestion: Suggestion; onDone: () => void }) {
+export function SuggestMove({ suggestion, onDone, reason }: { suggestion: Suggestion; onDone: () => void; reason?: string }) {
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -35,7 +35,7 @@ export function SuggestMove({ suggestion, onDone }: { suggestion: Suggestion; on
   return (
     <Notice>
       <p className="font-medium">{moveText(suggestion.status.label)}</p>
-      <p className="mt-0.5 text-muted">Its status still says it is earlier than that. Moving it keeps your dashboard and numbers in step.</p>
+      <p className="mt-0.5 text-muted">{reason ?? "Its status still says it is earlier than that. Moving it keeps your dashboard and numbers in step."}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <Button small onClick={move} disabled={busy}>
           {busy ? "Moving…" : `Move this job to ${suggestion.status.label}`}
