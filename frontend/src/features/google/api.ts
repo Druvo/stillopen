@@ -11,8 +11,9 @@ export type GoogleStatus = {
   message: string;
 };
 export type MailItem = { id: number; sender: string; sent_at: string; snippet: string; from_me: boolean };
-export type MailList = { connected: boolean; linked: boolean; messages: MailItem[]; checked_at: string | null };
-export type MailCheck = { new: number; cached: boolean; messages: MailItem[]; linked?: boolean };
+export type ReplyHint = { id: number; name: string; label: string; reason: string } | null;
+export type MailList = { connected: boolean; linked: boolean; messages: MailItem[]; checked_at: string | null; suggest_status?: ReplyHint };
+export type MailCheck = { new: number; cached: boolean; messages: MailItem[]; linked?: boolean; suggest_status?: ReplyHint };
 export type MessageInput = { to: string; subject: string; body: string; cv: number | null; cover: number | null };
 export type Preview = { to: string; subject: string; body: string; from: string; digest: string; attachments: { name: string; bytes: number }[] };
 export type AlertRow = EmailRow & { ref: string };

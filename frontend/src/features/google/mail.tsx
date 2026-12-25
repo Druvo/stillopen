@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { TextAreaField, TextField } from "@/components/form";
 import { Button, Card } from "@/components/ui";
+import { SuggestMove } from "@/features/pipeline/suggest";
 import { errorText } from "@/lib/api";
 import { notify } from "@/lib/toast";
 import { googleApi, type MailItem } from "./api";
@@ -24,6 +25,7 @@ export function JobMail({ jobId, connected, thread }: { jobId: number; connected
   const [error, setError] = useState("");
   const [reply, setReply] = useState("");
   const [flags, setFlags] = useState<string[]>([]);
+  const [dismissed, setDismissed] = useState(0);
 
   useEffect(() => {
     if (!connected || !thread) return;
@@ -36,6 +38,7 @@ export function JobMail({ jobId, connected, thread }: { jobId: number; connected
   if (!connected) return null;
   const data = query.data;
   const linked = data?.linked ?? thread;
+  const hint = data?.suggest_status;
 
   async function run(name: string, task: () => Promise<void>) {
     setBusy(name);
@@ -52,7 +55,7 @@ export function JobMail({ jobId, connected, thread }: { jobId: number; connected
   const check = () =>
     run("check", async () => {
       const r = await googleApi.check(jobId, address.trim(), true);
-      client.setQueryData(key, { connected: true, linked: r.linked ?? true, messages: r.messages, checked_at: new Date().toISOString() });
+      client.setQueryData(key, { connected: true, linked: r.linked ?? true, messages: r.messages, checked_at: new Date().toISOString(), suggest_status: r.suggest_status });
       notify(r.new ? `${r.new} new message${r.new === 1 ? "" : "s"}.` : "No new replies.");
     });
   const draft = (m: MailItem) =>
@@ -93,6 +96,18 @@ export function JobMail({ jobId, connected, thread }: { jobId: number; connected
             </li>
           ))}
         </ol>
+      )}
+      {hint && hint.id !== dismissed && (
+        <div className="mb-2">
+          <SuggestMove
+            suggestion={{ jobId, status: hint }}
+            reason={`${hint.reason} Read it first; nothing moves unless you press the button.`}
+            onDone={() => {
+              setDismissed(hint.id);
+              void client.invalidateQueries({ queryKey: key });
+            }}
+          />
+        </div>
       )}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" disabled={busy !== "" || (!linked && !address.trim())} onClick={check}>
