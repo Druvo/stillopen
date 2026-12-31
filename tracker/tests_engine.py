@@ -283,6 +283,35 @@ class NewConnectors(TestCase):
         return r
 
     @mock.patch("tracker.services.scan.safe_get")
+    def test_thejobsapi_sample(self, get):
+        first = {"title": "Engineer", "url": "https://example.org/1", "organization": "Acme",
+                 "locations": [{"label": "Chicago, IL"}, {"label": "Seattle, WA"}],
+                 "work_arrangement": "hybrid", "description_text": "Build tools"}
+        second = {"title": "Analyst", "url": "https://example.org/2", "locations": None}
+        invalid = {"title": "Bad link", "url": "javascript:void(0)"}
+        get.side_effect = [self.resp({"jobs": [first, {}, invalid], "next_cursor": "a&b"}),
+                           self.resp({"jobs": [first, second], "next_cursor": None})]
+        self.assertEqual(scan._fetch("thejobsapi", "all"), [
+            {"title": "Engineer", "url": first["url"], "company": "Acme",
+             "location": "Chicago, IL; Seattle, WA (hybrid)", "description": "Build tools"},
+            {"title": "Analyst", "url": second["url"], "company": "", "location": "US", "description": ""},
+        ])
+        self.assertEqual(get.call_args_list, [
+            mock.call("https://api.thejobsapi.com/v1/demo/jobs?limit=100", timeout=30),
+            mock.call("https://api.thejobsapi.com/v1/demo/jobs?limit=100&cursor=a%26b", timeout=30),
+        ])
+        self.assertIn("thejobsapi", dict(JobSource.CONNECTORS))
+        self.assertNotIn("thejobsapi", [connector for _, connector, _ in DEFAULT_SOURCES])
+
+    @mock.patch("tracker.services.scan.safe_get")
+    def test_thejobsapi_rejects_partial_or_invalid_pages(self, get):
+        page = self.resp({"jobs": [], "next_cursor": "same"})
+        for response in (page, self.resp({}, status=429), self.resp({"jobs": None})):
+            get.side_effect = [page, response]
+            with self.assertRaises(scan.FetchError):
+                scan.fetch_thejobsapi("all")
+
+    @mock.patch("tracker.services.scan.safe_get")
     def test_remotive(self, get):
         get.return_value = self.resp({"jobs": [{"title": "Go Dev", "url": "https://remotive.com/1", "company_name": "Acme", "candidate_required_location": "Worldwide", "description": "<p>Build things</p>"}]})
         j = scan.fetch_remotive("all")[0]
