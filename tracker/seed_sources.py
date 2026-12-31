@@ -10,6 +10,7 @@ Not here, deliberately: LinkedIn, Indeed, Glassdoor, bdjobs (their terms forbid 
 public feed). Paste one of their links into "Add job" instead.
 """
 
+# The Jobs API is a rotating US sample. Admins can add it manually with token "all".
 # name, connector, board_token. Aggregators span many employers; the real employer comes back per posting.
 FEEDS = [
     ("Remotive", "remotive", "all"),

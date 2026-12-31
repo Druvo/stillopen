@@ -68,6 +68,7 @@ import threading
 import time
 from collections import Counter
 from datetime import timedelta
+from urllib.parse import urlencode, urlsplit
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from concurrent.futures import TimeoutError as FuturesTimeout
@@ -572,6 +573,45 @@ def fetch_himalayas(token: str) -> list[dict]:
             "description": _blurb(j.get("description", "")),
         })
     return out
+
+
+def fetch_thejobsapi(token: str) -> list[dict]:
+    """The Jobs API's key-free daily sample of 500 US openings. No search terms leave the site."""
+    params = {"limit": 100}
+    out = []
+    seen = set()
+    for _ in range(5):
+        resp = safe_get("https://api.thejobsapi.com/v1/demo/jobs?" + urlencode(params), timeout=30)
+        if resp.status_code != 200:
+            raise FetchError(f"HTTP {resp.status_code}")
+        try:
+            page = resp.json()
+        except ValueError as exc:
+            raise FetchError("Invalid Jobs API sample") from exc
+        if not isinstance(page, dict) or not isinstance(page.get("jobs"), list):
+            raise FetchError("Invalid Jobs API sample")
+        for job in page["jobs"]:
+            if not isinstance(job, dict) or not job.get("title"):
+                continue
+            url = job.get("url")
+            if not isinstance(url, str) or url in seen or not url.startswith(("https://", "http://")) or not urlsplit(url).hostname:
+                continue
+            seen.add(url)
+            places = [loc["label"] for loc in job.get("locations") or [] if isinstance(loc, dict) and loc.get("label")]
+            location = "; ".join(places) or "US"
+            if job.get("work_arrangement") in ("remote", "hybrid"):
+                location = f"{location} ({job['work_arrangement']})"
+            out.append({
+                "title": job["title"], "url": url, "company": job.get("organization") or "",
+                "location": location, "description": (job.get("description_text") or "")[:2000],
+            })
+        cursor = page.get("next_cursor")
+        if not cursor:
+            return out
+        if not isinstance(cursor, str) or cursor == params.get("cursor"):
+            raise FetchError("Invalid Jobs API cursor")
+        params["cursor"] = cursor
+    raise FetchError("Jobs API sample exceeded five pages")
 
 
 def fetch_remotive(token: str) -> list[dict]:

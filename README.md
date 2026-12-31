@@ -86,6 +86,7 @@ Open <http://localhost:8000>. A ready-built image (`ghcr.io/druvo/stillopen`) is
 
 - The deepest reads (a written evaluation of a job, AI-tailored CVs and cover letters, revisions) need **your own AI key** or a local model. Without one you get the free keyword match and keyword tailoring.
 - The interface is **English only**.
+- **Optional US sample.** In the admin, add a Job source with **The Jobs API (daily US sample)** as the connector and board token `all`. Leave **Show publicly** off. The [demo feed](https://api.thejobsapi.com/v1/demo/jobs?limit=3) needs no key and rotates through 500 US postings daily. Searches run locally against that sample. Check the employer link for current availability because a job can leave the sample while still open.
 - Job sources are other people's websites and APIs; **a source can change or disappear** and stop returning jobs until it is fixed. The scan log shows each source's result.
 - **LinkedIn, Indeed and Glassdoor are never scraped.** Paste a job's link into Add job instead.
 - The Gmail and Calendar features need **your own Google Cloud project** (an OAuth client entered under Site configuration). Off until then.

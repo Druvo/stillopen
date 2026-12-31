@@ -1558,6 +1558,7 @@ class JobSource(models.Model):
         ("remoteok", "RemoteOK"),
         ("weworkremotely", "We Work Remotely"),
         ("himalayas", "Himalayas"),
+        ("thejobsapi", "The Jobs API (daily US sample)"),
         ("remotive", "Remotive"),
         ("arbeitnow", "Arbeitnow"),
         ("jobicy", "Jobicy"),
