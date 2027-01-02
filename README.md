@@ -237,7 +237,7 @@ All of this is also available to an AI client through the MCP server: `list_inte
 
 Three pages in the sidebar, all private to you and none of them contacts anyone:
 
-- **Interviews**: when, what kind, where or the call link, and notes (who you meet, what to prepare). The next few show on the dashboard under "Coming up". Mark how each went; every change is added to the job's timeline.
+- **Interviews**: when, what kind, where or the call link, and notes (who you meet, what to prepare). The next few show on the dashboard under "Coming up". An impossible date such as `2027-02-29` stays as written so you can spot it before relying on the schedule. Mark how each went; every change is added to the job's timeline.
 - **Contacts**: people you know at or near a company, and **referrals**: which contact you have asked to put in a word for which job (thinking of asking, asked, agreed, submitted, declined).
 - **Offers**: base pay (per year or month), yearly bonus, yearly value of shares, benefits you would otherwise pay for, and a one-off signing bonus. Offers are ranked side by side by yearly total, with the gap to the best. Different currencies are compared separately and never converted, because the app will not guess an exchange rate. Declined offers drop out.
 
